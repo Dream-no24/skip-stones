@@ -1,11 +1,20 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "nopeek-daily",
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
   "post": {
     "dir": "dist/client",
     "entrypoints": {
       "default": {
         "inline": true,
+        "height": "regular",
         "entry": "splash.html"
       },
       "game": {
@@ -20,26 +29,24 @@
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "nopeek-daily",
+        "label": "Post today's NO PEEK!",
+        "description": "Create today's NO PEEK! blind drawing challenge post",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/post-create"
-      },
-      {
-        "label": "Example form",
-        "description": "Show a simple form",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
+        "endpoint": "/internal/menu/post-daily"
       }
     ]
   },
-  "forms": {
-    "exampleForm": "/internal/form/example-submit"
-  },
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "5 0 * * *"
+      }
+    }
   },
   "scripts": {
     "dev": "vite build --watch",
