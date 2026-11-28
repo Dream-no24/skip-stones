@@ -6,7 +6,9 @@
     "reddit": {
       "enable": true,
       "scope": "user",
-      "asUser": ["SUBMIT_COMMENT"]
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ]
     }
   },
   "post": {
@@ -14,7 +16,7 @@
     "entrypoints": {
       "default": {
         "inline": true,
-        "height": "regular",
+        "height": "tall",
         "entry": "splash.html"
       },
       "game": {
@@ -29,8 +31,8 @@
   "menu": {
     "items": [
       {
-        "label": "Post today's NO PEEK!",
-        "description": "Create today's NO PEEK! blind drawing challenge post",
+        "label": "Post today's FLICK HOOPS court",
+        "description": "Create today's daily FLICK HOOPS post",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-daily"
@@ -51,5 +53,8 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "nopeek_daily_dev"
   }
 }

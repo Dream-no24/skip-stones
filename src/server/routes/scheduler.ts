@@ -1,28 +1,23 @@
 import { Hono } from 'hono';
-import type { TaskRequest, TaskResponse } from '@devvit/web/server';
-import { finalizeYesterday } from '../core/daily';
+import type { TaskResponse } from '@devvit/web/server';
+import { context } from '@devvit/web/server';
+import { prevDateKey, utcDateKey } from '../../shared/api';
+import { finalizeDay } from '../core/arcade';
 import { createPost } from '../core/post';
 
 export const scheduler = new Hono();
 
 scheduler.post('/daily-post', async (c) => {
   try {
-    await c.req.json<TaskRequest>();
-  } catch {
-    // Allow empty body if invoked without JSON payload
+    await finalizeDay(prevDateKey(utcDateKey()), context.subredditName ?? '');
+  } catch (e) {
+    console.error('finalize error', e);
   }
-
-  try {
-    await finalizeYesterday();
-  } catch (error) {
-    console.error('finalizeYesterday error:', error);
-  }
-
   try {
     await createPost();
     return c.json<TaskResponse>({}, 200);
-  } catch (error) {
-    console.error('daily-post scheduler error:', error);
+  } catch (e) {
+    console.error('daily-post error', e);
     return c.json<TaskResponse>({}, 500);
   }
 });

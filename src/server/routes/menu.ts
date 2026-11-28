@@ -11,7 +11,7 @@ menu.post('/post-daily', async (c) => {
 
     return c.json<UiResponse>(
       {
-        showToast: { text: "Posted today's NO PEEK!", appearance: 'success' },
+        showToast: { text: "Posted today's court!", appearance: 'success' },
         navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}`,
       },
       200
@@ -20,7 +20,7 @@ menu.post('/post-daily', async (c) => {
     console.error(`Error creating daily post: ${error}`);
     return c.json<UiResponse>(
       {
-        showToast: "Failed to post today's NO PEEK!",
+        showToast: "Failed to post today's court",
       },
       400
     );
