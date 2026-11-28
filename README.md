@@ -1,24 +1,20 @@
-# NO PEEK!
+# FLICK HOOPS — a daily flick-basketball game for Reddit
 
-A daily blind-drawing game built for Reddit with **Devvit Web**. Every UTC day brings a new absurd prompt—you have 15 seconds to draw it without seeing a single line until your eyes open.
+Flick the ball into the hoop. Miss once and your run is over. Every day the court changes (wind, hoop movement, blockers), and **today's players shoot beside you as ghost balls** — you watch them drop out one by one as you keep scoring.
 
-## How to Play
+## How to play
+1. Open today's post and tap **SHOOT**.
+2. Swipe up from the ball to throw. Faster swipe = stronger shot; angle your swipe against the wind.
+3. Clean shots (no rim) are **SWISH** for 2 points; regular makes are 1 point.
+4. One miss ends the run. Your best score of the day goes on the leaderboard. Play again as often as you like.
 
-1. **Read the Prompt**: Check today's prompt on the inline post card and tap **CLOSE YOUR EYES ✏️** to open the game.
-2. **Draw Blind (15s)**: Tap **I'M READY**. Dark eyelids close over the paper—you only see a pulsing dot at your finger while your strokes are recorded.
-3. **The Reveal**: Watch your drawing replay stroke-by-stroke on cream paper. Practice again if you want, or tap **SUBMIT TO GALLERY** (one submission per user per UTC day).
-4. **Judge & Results**: Vote on other players' drawings as **🎨 MASTERPIECE** or **💀 CURSED**, see your rank and daily streak 🔥, and share your score in the post comments.
+## Daily loop and community features
+- **New court every day** (UTC): wind, hoop movement and blockers come from the date seed, so everyone plays the same court.
+- **Ghosts**: your best run is saved; other players see it as a ghost ball shooting alongside them. Yesterday's champion returns as a gold 👑 ghost.
+- **Leaderboard & streaks**: today's top 3 on the feed card, your rank on the result card, daily play streak.
+- **Post to comments**: one tap posts your score line and shot emojis to the thread.
+- **Court King flair**: yesterday's #1 gets the 🏆 Court King flair when the daily post goes up.
+- **Daily post**: a scheduler posts the new court at 00:05 UTC; moderators can also post it from the subreddit menu.
 
-## Features
-
-- **Daily UTC Prompts**: 90 curated SFW prompts rotating daily (Day 1 = 2026-11-30 UTC).
-- **Blindfold Canvas**: Normalized `[0..1]` stroke capture (up to 2000 points), 15-second countdown ring, and animated eyelid reveal with SVG stroke-dashoffset replay.
-- **Gallery Judging & Ranks**: Random unvoted queue, Masterpiece vs. Cursed leaderboards, streak tracking, and community reporting (auto-hides drawings at 5+ reports).
-- **Daily Post & Flair Automation**: Scheduled job at `00:05 UTC` posts the new day's challenge and awards user flairs (`🎨 Blind Picasso` and `💀 Certified Cursed`) to yesterday's winners, plus a moderator menu action (**Post today's NO PEEK!**) for manual posts.
-- **Comment Sharing**: Post your daily result summary directly to the Reddit thread as your user account.
-
-## Tech Stack
-
-- **Platform**: Reddit Devvit Web (`@devvit/web` 0.15.6)
-- **Frontend**: React 19, TypeScript, Tailwind CSS 4, Vite
-- **Backend**: Hono on Node.js (`@devvit/web/server` `redis`, `reddit`, `context`, `scheduler`)
+## Tech
+Devvit Web (Hono server + Redis), plain canvas game with Web Audio sound (no assets). Game page `src/client/game.html` talks to the server only through `window.DailyBridge` (`src/client/bridge.ts`: init / submit / comment), so the game module can be swapped without touching the daily backend (`src/server/core/arcade.ts`).
