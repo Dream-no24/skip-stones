@@ -1,20 +1,22 @@
-# FLICK HOOPS — a daily flick-basketball game for Reddit
+# Skip Stones — a daily stone-skipping game for Reddit
 
-Flick the ball into the hoop. Miss once and your run is over. Every day the court changes (wind, hoop movement, blockers), and **today's players shoot beside you as ghost balls** — you watch them drop out one by one as you keep scoring.
+Swipe to skip a stone across today's lake. Flick fast and low (about 10–15°) for a long run of skips; throw too steep and it goes *kerplunk*. You get three stones a day; your best counts.
 
 ## How to play
-1. Open today's post and tap **SHOOT**.
-2. Swipe up from the ball to throw. Faster swipe = stronger shot; angle your swipe against the wind.
-3. Clean shots (no rim) are **SWISH** for 2 points; regular makes are 1 point.
-4. One miss ends the run. Your best score of the day goes on the leaderboard. Play again as often as you like.
+1. Open today's post and tap **SKIP A STONE**.
+2. Swipe sideways from the stone. The aim arrow turns green and says **PERFECT** in the sweet spot. Faster flick = more power.
+3. Every skip gets louder and bigger: rising notes, growing ripples, combo calls (NICE → ON FIRE → SKIPPING LEGEND → UNREAL).
+4. Lily pads give an extra skip; ducks get bonked (QUACK!) and slow you down.
+5. After three stones you get one result card: best distance, rank today, players you passed.
 
-## Daily loop and community features
-- **New court every day** (UTC): wind, hoop movement and blockers come from the date seed, so everyone plays the same court.
-- **Ghosts**: your best run is saved; other players see it as a ghost ball shooting alongside them. Yesterday's champion returns as a gold 👑 ghost.
-- **Leaderboard & streaks**: today's top 3 on the feed card, your rank on the result card, daily play streak.
-- **Post to comments**: one tap posts your score line and shot emojis to the thread.
-- **Court King flair**: yesterday's #1 gets the 🏆 Court King flair when the daily post goes up.
-- **Daily post**: a scheduler posts the new court at 00:05 UTC; moderators can also post it from the subreddit menu.
+## The lake is shared
+- **Everyone's stones stay on the water**: other players' skip paths, ripple marks and resting stones (with names) are drawn on today's lake. Pass one and you'll see "passed u/name!".
+- **Today's #1 path is gold**, with a 👑 flag at its distance.
+- **Lake Keeper**: whoever is #1 picks tomorrow's lake — CALM (many lily pads), WINDY (big waves), or DUCK PARTY (moving ducks). The daily post title shows it: "Skip Stones #12 · Today's lake: windy".
+- Yesterday's #1 gets the 👑 Lake Keeper flair; daily streaks; one tap posts your result to the comments.
+
+## Daily content
+A scheduler posts a new lake every day at 00:05 UTC (moderators can also post it from the subreddit menu). Lake layout comes from the date + the keeper's pick, so everyone plays the same lake.
 
 ## Tech
-Devvit Web (Hono server + Redis), plain canvas game with Web Audio sound (no assets). Game page `src/client/game.html` talks to the server only through `window.DailyBridge` (`src/client/bridge.ts`: init / submit / comment), so the game module can be swapped without touching the daily backend (`src/server/core/arcade.ts`).
+Devvit Web: Hono server + Redis (leaderboard sorted set, best-run ghost data, streaks, lake pick), canvas game with Web Audio sound and vibration, no external assets. The game page (`src/client/game.html`) talks to the server only through `window.DailyBridge` (`src/client/bridge.ts`).

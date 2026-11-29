@@ -606,7 +606,10 @@
       from { transform: scale(0.88) translateY(20px); opacity: 0; }
       to { transform: scale(1) translateY(0); opacity: 1; }
     }
-  </style>
+      .board-row { display:flex; justify-content:space-between; gap:8px; }
+    .board-row > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .board-row > span:last-child { flex-shrink:0; white-space:nowrap; }
+</style>
 </head>
 <body>
   <div id="app">
@@ -772,9 +775,9 @@
       const dailySeedHex = dailySeedInt.toString(16).toUpperCase().padStart(6, "0").slice(0, 6);
       const rng = mulberry32(dailySeedInt);
 
-      document.getElementById("titleMain").textContent = `DAY ${dayNum} · Daily course`;
+      document.getElementById("titleMain").textContent = `Day ${dayNum}`;
       document.getElementById("resultKicker").textContent = `DAY ${dayNum} · DAILY BEST`;
-      document.getElementById("seedLabel").textContent = `Seed #${dailySeedHex} · ${dateStr}`;
+      document.getElementById("seedLabel").textContent = `Daily lake · ${dateStr}`;
       document.getElementById("lakeVariantPill").textContent = VARIANT_META[lakeVariant].label;
 
       const STORAGE_KEY = `skipday_proto_v2_${dateStr}`;
@@ -1484,6 +1487,8 @@
       }
 
       function spawnPopup(wx, wy, text, color = "#173042", bg = "#FFF9EE", scale = 1.0) {
+        // keep at most 2 popups on screen so they never pile up
+        while (popups.length >= 2) popups.shift();
         popups.push({
           x: wx,
           y: wy,
