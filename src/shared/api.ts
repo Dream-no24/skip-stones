@@ -31,6 +31,7 @@ export type InitResponse = {
   yesterdayChamp: LeaderEntry | null;
   streak: number;
   lake: Lake;
+  played: boolean; // ranked round already used today
 };
 
 export type SubmitRequest = { score: number; data: SkipData };

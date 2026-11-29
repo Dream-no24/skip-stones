@@ -15,9 +15,15 @@ const k = {
   champ: (d: string) => `g:${GAME_ID}:${d}:champ`,
   streak: (u: string) => `g:${GAME_ID}:streak:${u}`,
   lake: (d: string) => `g:${GAME_ID}:${d}:lake`,
+  done: (d: string, u: string) => `g:${GAME_ID}:${d}:done:${u}`,
 };
 
-export const MAX_DIST = 250; // meters; anything above is rejected as impossible
+/** One ranked round (3 stones) per user per UTC day. */
+export async function hasPlayed(d: string, user: string): Promise<boolean> {
+  return (await redis.get(k.done(d, user))) !== undefined;
+}
+
+export const MAX_DIST = 400; // meters; anything above is rejected as impossible
 export const MAX_SKIPS = 60;
 
 export function sanitizeRun(score: unknown, raw: unknown): { score: number; data: SkipData } | null {
@@ -124,6 +130,9 @@ async function bumpStreak(user: string, d: string): Promise<number> {
 }
 
 export async function submitRun(d: string, user: string, score: number, data: SkipData) {
+  // first ranked round of the day only; later calls are refused by the route
+  await redis.set(k.done(d, user), '1');
+  await redis.expire(k.done(d, user), 60 * 60 * 48);
   const prev = await getBest(d, user);
   const isNewBest = score > prev || (await redis.zScore(k.lb(d), user)) === undefined;
   if (isNewBest) {

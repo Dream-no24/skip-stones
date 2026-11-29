@@ -22,6 +22,7 @@ import {
   pickGhosts,
   sanitizeRun,
   submitRun,
+  hasPlayed,
 } from '../core/arcade';
 
 export const api = new Hono();
@@ -32,7 +33,7 @@ api.get('/init', async (c) => {
   try {
     const d = utcDateKey();
     const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
-    const [best, rank, players, top, ghosts, yesterdayChamp, streak, lake] = await Promise.all([
+    const [best, rank, players, top, ghosts, yesterdayChamp, streak, lake, played] = await Promise.all([
       getBest(d, username),
       getRank(d, username),
       getPlayers(d),
@@ -41,6 +42,7 @@ api.get('/init', async (c) => {
       getYesterdayChamp(d),
       getStreak(username, d),
       getLake(d),
+      hasPlayed(d, username),
     ]);
     return c.json<InitResponse>({
       type: 'init',
@@ -56,6 +58,7 @@ api.get('/init', async (c) => {
       yesterdayChamp,
       streak,
       lake,
+      played,
     });
   } catch (e) {
     console.error('init error', e);
@@ -70,7 +73,9 @@ api.post('/submit', async (c) => {
     const body = await c.req.json<{ score?: unknown; data?: unknown }>();
     const run = sanitizeRun(body.score, body.data);
     if (!run) return c.json(err('bad run'), 400);
-    const r = await submitRun(utcDateKey(), username, run.score, run.data);
+    const d = utcDateKey();
+    if (await hasPlayed(d, username)) return c.json(err('already played today'), 409);
+    const r = await submitRun(d, username, run.score, run.data);
     return c.json<SubmitResponse>({ type: 'submit', ...r });
   } catch (e) {
     console.error('submit error', e);
