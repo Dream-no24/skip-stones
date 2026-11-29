@@ -10,6 +10,13 @@
     /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: H, the HUD meta lines compete with the big distance; kept them small and soft */
     /* Skip Stones — visual tokens. Direction: Alto's Odyssey / Desert Golfing (world first, almost no chrome). */
     :root {
+      --c-fish-back: #4F6584;
+      --c-fish-belly: #F1D9CF;
+      --c-log-bark-line: rgba(255, 230, 200, 0.25);
+      --c-fish-shadow: rgba(30, 40, 60, 0.28); --c-turtle-shell: #5E7A55; --c-turtle-line: rgba(255, 255, 255, 0.35);
+      --c-rock-dark: #4A4458; --c-rock-light: rgba(255, 255, 255, 0.18);
+      --c-log-bark: #6B5446; --c-log-end: #C9A27E;
+      --c-frog-green: #7FA05A; --c-fish-body: #7F98B8; --c-buoy-red: #C8584A;
       --pip: rgba(255, 255, 255, 0.92);
       --pip-shadow: rgba(20, 24, 36, 0.3);
       --glyph-shadow: rgba(20, 24, 36, 0.35);
@@ -19,12 +26,12 @@
       --ink: #2A2F3A;
       --ink-soft: #5E6675;
       --ink-faint: #8C93A0;
-      --paper: #FBF6EE;
-      --paper-tint: #F2E9DB;
+      --paper: #FBF4F2;
+      --paper-tint: #F1E2E6;
       --on-world: #FFFBF5;
       --on-world-soft: rgba(255, 255, 255, 0.78);
-      --accent: #C24A30;
-      --accent-press: #A93F28;
+      --accent: #8A4F7D;
+      --accent-press: #74416A;
       --scrim: rgba(28, 30, 40, 0.42);
       --shadow: 0 18px 48px rgba(20, 24, 36, 0.28);
       --text-shadow: 0 1px 2px rgba(20, 24, 36, 0.35), 0 0 12px rgba(20, 24, 36, 0.18);
@@ -51,7 +58,7 @@
       --c-bubble: rgba(230, 250, 255, 0.85); --c-gold: #FFD23F; --c-coral: #FF6B57; --c-mint: #67E2A7;
       --c-gold-spark: #FFD84D; --c-gold-spark-light: #FFF6B8; --c-ripple: rgba(240, 252, 255, 0.9);
       --c-deep-blue: #173042; --c-popup-cream: #FFF9EE; --c-radar-pad: #4BD18B; --c-white-45: rgba(255, 255, 255, 0.45);
-      --c-accent-legacy: #D9573C; --c-lily-ripple: rgba(110, 232, 160, 0.95); --c-lily-green: #6EE39C;
+      --c-accent-legacy: #FFD27A; --c-lily-ripple: rgba(110, 232, 160, 0.95); --c-lily-green: #6EE39C;
       --c-gold-orange: #FFB830; --c-mint-light: #B6F4D6; --c-mint-pale: #DDF7EC;
       --c-ripple-strong: rgba(240, 252, 255, 0.95); --c-ripple-blue: rgba(210, 245, 255, 0.85);
       --c-ripple-pale: rgba(180, 238, 255, 0.75); --c-cloud: rgba(255, 255, 255, 0.32);
@@ -70,7 +77,7 @@
       --c-ripple-ring: rgba(240, 252, 255, 0.85); --c-shadow-oval: rgba(23, 48, 66, 0.16);
       --c-stone-gold: #C99A2E; --c-stone: #6C7A8C; --c-stone-gold-top: #FFE27A; --c-stone-top: #9BA9BA;
       --c-gold-swipe: rgba(255, 184, 48, 0.45); --c-deep-blue-22: rgba(23, 48, 66, 0.22);
-      --c-perfect: #FFD9CC; --c-finger-fade: rgba(255, 249, 238, 0); --c-gold-trail-rgb: 255, 184, 48;
+      --c-perfect: #FFD9CC; --c-dusk: #B4507A; --c-night: #1D2142; --c-firefly: #FFE58A; --c-beam: #FFF2C2; --c-gauge-green: #5FCB7E; --c-gauge-yellow: #F2C14E; --c-gauge-gray: #8E93A6; --c-finger-fade: rgba(255, 249, 238, 0); --c-gold-trail-rgb: 255, 184, 48;
       --c-gold-trail-glow: rgba(255, 184, 48, 0.92);
       --c-white-75: rgba(255, 255, 255, 0.75); --c-ink-shadow-soft: rgba(20, 24, 36, 0.35);
       --c-hint-background: rgba(43,33,41,.92); --c-hint-white: #FFFBF5; --c-black-shadow: rgba(0,0,0,.25);
@@ -83,8 +90,11 @@
     .hud { position: absolute; top: 0; left: 0; right: 0; padding: var(--s4) var(--s4) 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; color: var(--on-world); text-shadow: var(--text-shadow); }
     .hud-meta { display: flex; flex-direction: column; gap: var(--s1); }
     .game-name { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-    .lake-line { font-size: 13px; font-weight: 600; color: var(--on-world-soft); }
-    .stones-tray { display: flex; gap: var(--s1); margin-top: var(--s1); }
+    .lake-line { max-width: 72vw; font-size: 13px; font-weight: 600; color: var(--on-world-soft); overflow-wrap: anywhere; }
+    .stones-tray { display: flex; gap: var(--s1); margin-top: var(--s1); align-items: center; }
+    .stones-label { margin-left: var(--s1); font-size: 12px; font-weight: 700; opacity: 0.9; }
+    .next-lake { font-size: 14px; font-weight: 700; text-align: center; color: var(--ink-soft); }
+    .practice-note { font-size: 12px; text-align: center; color: var(--ink-soft); margin-top: calc(var(--s1) * -1); }
     .stone-pip { width: 16px; height: 8px; border-radius: 50%; background: var(--pip); box-shadow: 0 1px 2px var(--pip-shadow); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
     .stone-pip.used { opacity: 0.25; transform: scale(0.85); }
     .stone-pip.active { background: var(--on-world); }
@@ -93,7 +103,7 @@
     .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .score { position: absolute; top: 120px; left: 0; right: 0; text-align: center; pointer-events: none; color: var(--on-world); text-shadow: var(--text-shadow); }
-    .live-dist { font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .live-dist { font-size: min(56px, 14vw); white-space: nowrap; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
     .live-skips { margin-top: var(--s1); font-size: 15px; font-weight: 700; color: var(--on-world-soft); font-variant-numeric: tabular-nums; }
     .wind-line { font-size: 13px; font-weight: 600; color: var(--on-world-soft); }
 
@@ -152,7 +162,22 @@
     @media (prefers-reduced-motion: reduce) {
       .result-card, .result-backdrop, .toast, .stone-pip, .btn, .lake-swatch { transition: none; }
     }
-  </style>
+  
+    /* result diet: distance + skips, today's place, lake pick (leader only), one action; the rest folds */
+    .result-card #resPassed, .result-card .attempts-row, .result-card .mini-board, .result-card .details-box { display: none; }
+    .result-card.show-details #resPassed { display: block; }
+    .result-card.show-details .attempts-row { display: grid; }
+    .result-card.show-details .mini-board, .result-card.show-details .details-box { display: flex; }
+    .details-box { justify-content: center; }
+    .result-card { gap: var(--s5); }
+    .result-card .hero-distance { font-size: 72px; }
+    .result-card .hero-sub { font-size: 20px; color: var(--ink-soft); }
+    .result-card .rank-badge { margin-top: var(--s3); font-size: 22px; font-weight: 800; color: var(--ink); }
+    .result-card .rank-badge.top1 { color: var(--accent); }
+    .result-card .lake-picker-title { font-size: 17px; }
+    .result-card .lake-opt { font-size: 15px; }
+    .btn-details { height: 40px; background: transparent; color: var(--ink-soft); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+</style>
 </head>
 <body>
   <div id="app">
@@ -167,6 +192,7 @@
           <div class="stone-pip active"></div>
           <div class="stone-pip"></div>
           <div class="stone-pip"></div>
+          <span class="stones-label" id="stonesLabel">3/3 stones left today</span>
         </div>
         <span class="seed-hidden" id="seedLabel"></span>
       </div>
@@ -189,17 +215,14 @@
     </div>
     <div class="course-bar"><div class="radar-track" id="radarTrack"></div></div>
     <div class="throw-chips" id="throwChips"></div>
-    <div class="proto-badge" id="protoBadge">prototype · sample ghosts</div>
 
     <div class="result-backdrop" id="resultModal">
       <div class="result-card" role="dialog" aria-label="Today’s result">
-        <div class="result-head">
-          <span class="result-kicker" id="resultKicker">Day 1</span>
-          <span class="rank-badge" id="rankBadge"></span>
-        </div>
+        <span class="result-kicker" id="resultKicker" hidden>Day 1</span>
         <div class="hero-score-box">
           <div class="hero-distance" id="resDistance">0.0 m</div>
           <div class="hero-sub" id="resSkips">0 skips</div>
+          <div class="rank-badge" id="rankBadge"></div>
           <div class="hero-stone-num" id="resPassed"></div>
         </div>
         <div class="attempts-row" id="attemptsRow"></div>
@@ -213,9 +236,12 @@
           </div>
         </div>
         <div class="card-actions">
-          <button class="btn btn-play" id="playAgainBtn">Throw again</button>
-          <button class="btn btn-share" id="shareBtn">Share</button>
+          <div class="next-lake" id="nextLake">A new lake opens in --</div>
+          <button class="btn btn-play" id="playAgainBtn">Practice throws</button>
+          <div class="practice-note">Practice is just for fun. It does not change your rank.</div>
+          <button type="button" class="btn btn-details" id="detailsBtn" aria-expanded="false">See today’s ranks</button>
         </div>
+        <div class="details-box"><button class="btn btn-share" id="shareBtn">Share</button></div>
       </div>
     </div>
 
@@ -225,7 +251,34 @@
   <script type="module" src="./bridge.ts"></script>
   <script type="module">
     const colorTokens = getComputedStyle(document.documentElement);
+    const ordinalOf = (n) => { const v = n % 100; const suf = (v >= 11 && v <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"); return `${n}${suf}`; };
+    document.getElementById("detailsBtn").addEventListener("click", (e) => {
+      const card = document.querySelector("#resultModal .result-card");
+      const on = card.classList.toggle("show-details");
+      e.currentTarget.setAttribute("aria-expanded", on ? "true" : "false");
+      e.currentTarget.textContent = on ? "Hide ranks" : "See today’s ranks";
+    });
     const COLORS = {
+      dusk: colorTokens.getPropertyValue("--c-dusk").trim(),
+      night: colorTokens.getPropertyValue("--c-night").trim(),
+      firefly: colorTokens.getPropertyValue("--c-firefly").trim(),
+      beam: colorTokens.getPropertyValue("--c-beam").trim(),
+      gGreen: colorTokens.getPropertyValue("--c-gauge-green").trim(),
+      gYellow: colorTokens.getPropertyValue("--c-gauge-yellow").trim(),
+      gGray: colorTokens.getPropertyValue("--c-gauge-gray").trim(),
+      fishBelly: colorTokens.getPropertyValue("--c-fish-belly").trim(),
+      fishBack: colorTokens.getPropertyValue("--c-fish-back").trim(),
+      logBarkLine: colorTokens.getPropertyValue("--c-log-bark-line").trim(),
+      fishShadow: colorTokens.getPropertyValue("--c-fish-shadow").trim(),
+      turtleShell: colorTokens.getPropertyValue("--c-turtle-shell").trim(),
+      turtleLine: colorTokens.getPropertyValue("--c-turtle-line").trim(),
+      rockDark: colorTokens.getPropertyValue("--c-rock-dark").trim(),
+      rockLight: colorTokens.getPropertyValue("--c-rock-light").trim(),
+      logBark: colorTokens.getPropertyValue("--c-log-bark").trim(),
+      logEnd: colorTokens.getPropertyValue("--c-log-end").trim(),
+      frogGreen: colorTokens.getPropertyValue("--c-frog-green").trim(),
+      fishBody: colorTokens.getPropertyValue("--c-fish-body").trim(),
+      buoyRed: colorTokens.getPropertyValue("--c-buoy-red").trim(),
       calmSkyA: colorTokens.getPropertyValue("--c-calm-sky-a").trim(),
       calmSkyB: colorTokens.getPropertyValue("--c-calm-sky-b").trim(),
       calmSkyC: colorTokens.getPropertyValue("--c-calm-sky-c").trim(),
@@ -379,7 +432,7 @@
         { id: 1, name: "WINDY", label: "windy lake" },
         { id: 2, name: "DUCK PARTY", label: "duck party lake" },
       ];
-      const rawVar = (B && B.lake && B.lake.variant !== undefined) ? Number(B.lake.variant) : 0;
+      const rawVar = (B && B.lake && B.lake.variant !== undefined) ? Number(B.lake.variant) : Number(new URLSearchParams(location.search).get('lake') || 0);
       const lakeVariant = (rawVar === 1 || rawVar === 2) ? rawVar : 0;
       // World palettes (no outlines; atmospheric perspective). Index = lake variant.
       const PALETTES = [
@@ -442,6 +495,15 @@
       }
 
       let dayState = loadDayState();
+      // One ranked round (3 stones) per day; after that, practice only
+      const PLAYED_KEY = "skipstones_played_" + dateStr, ROUND_KEY = "skipstones_round_" + dateStr;
+      if (location.search.includes("reset")) { try { localStorage.removeItem(PLAYED_KEY); localStorage.removeItem(ROUND_KEY); } catch (_) {} }
+      let practice = false;
+      const RANKED_KEY = "skipstones_ranked_" + dateStr;
+      let rankedSummary = null; // { dist, rank, players }
+      try { rankedSummary = JSON.parse(localStorage.getItem(RANKED_KEY) || "null"); } catch (_) {}
+      if (B && B.played) rankedSummary = { dist: Number(B.best) || 0, rank: Number(B.rank) || 0, players: Number(B.players) || 0 };
+      try { practice = B ? Boolean(B.played) : localStorage.getItem(PLAYED_KEY) === "1"; } catch (_) {}
       if (B) {
         dayState.bestDist = Number(B.best) || 0;
         dayState.bestSkips = 0;
@@ -493,46 +555,27 @@
 
         const isFree = (x, minGap) => usedBands.every((ux) => Math.abs(ux - x) >= minGap);
 
-        const padStep = Math.max(7.2, 72 / Math.max(1, padCount));
-        for (let i = 0; i < padCount; i++) {
-          let tries = 0;
-          while (tries < 14) {
-            const x = Number((10.5 + i * padStep + rng() * (padStep * 0.75)).toFixed(1));
-            if (isFree(x, 4.8)) {
-              pads.push({ x, radius: 1.55, bobPhase: rng() * Math.PI * 2, bounceAnim: 0 });
-              usedBands.push(x);
-              break;
-            }
-            tries++;
-          }
+        // Few objects, a few hero moments: fish that tail-slap the stone (needs a timed tap) and one turtle (hop over it)
+        const extras = [];
+        // Endless lake: everything keeps coming, denser (and richer) the further you go
+        const LAKE_END = 2000;
+        const padGap0 = lakeVariant === 0 ? 26 : lakeVariant === 1 ? 40 : 55;
+        const duckGap0 = lakeVariant === 2 ? 24 : lakeVariant === 1 ? 55 : 70;
+        for (let x = 14 + rng() * 10; x < LAKE_END; x += Math.max(12, padGap0 * (1 - Math.min(0.45, x / 900))) * (0.7 + rng() * 0.6))
+          pads.push({ x: +x.toFixed(1), radius: 2.1, bobPhase: rng() * 6.28, bounceAnim: 0 });
+        for (let x = 22 + rng() * 14; x < LAKE_END; x += Math.max(14, duckGap0 * (1 - Math.min(0.45, x / 900))) * (0.7 + rng() * 0.6)) {
+          const dx = +x.toFixed(1);
+          ducks.push({ x: dx, baseX: dx, radius: 1.7, bobPhase: rng() * 6.28, dir: rng() > 0.35 ? -1 : 1,
+            patrolAmp: duckPatrol ? 1.5 + rng() * 1.9 : 0, patrolSpeed: duckPatrol ? 0.9 + rng() * 0.85 : 0, patrolPhase: rng() * 6.28, startle: 0, flip: 0, hit: false });
         }
-
-        const duckStep = Math.max(7.0, 68 / Math.max(1, duckCount));
-        for (let i = 0; i < duckCount; i++) {
-          let tries = 0;
-          while (tries < 16) {
-            const baseX = Number((14 + i * duckStep + rng() * (duckStep * 0.7)).toFixed(1));
-            if (isFree(baseX, 4.4)) {
-              ducks.push({
-                x: baseX,
-                baseX,
-                radius: 1.25,
-                bobPhase: rng() * Math.PI * 2,
-                dir: rng() > 0.35 ? -1 : 1,
-                patrolAmp: duckPatrol ? 1.5 + rng() * 1.9 : 0,
-                patrolSpeed: duckPatrol ? 0.9 + rng() * 0.85 : 0,
-                patrolPhase: rng() * Math.PI * 2,
-                startle: 0,
-                flip: 0,
-                hit: false,
-              });
-              usedBands.push(baseX);
-              break;
-            }
-            tries++;
-          }
-        }
-
+        let fishIdx = 0;
+        for (let fx = 55 + rng() * 10; fx < LAKE_END; fx += 70 + rng() * 40)
+          extras.push({ type: "fishT", x: +fx.toFixed(1), r: 0, state: "wait", t: 0, wt: 0, grade: "", idx: fishIdx++ });
+        // hazards after 150 m: rocks and weed beds slow you down; logs past 200 m give a big push
+        for (let hx = 150 + rng() * 15; hx < LAKE_END; hx += Math.max(26, 60 * (1 - Math.min(0.5, (hx - 150) / 700))) * (0.7 + rng() * 0.6))
+          extras.push(rng() < 0.45 ? { type: "rock", x: +hx.toFixed(1), r: 1.1 } : { type: "weed", x: +hx.toFixed(1), r: 2.2, act: 0 });
+        for (let lx = 205 + rng() * 30; lx < LAKE_END; lx += 70 + rng() * 50) extras.push({ type: "log", x: +lx.toFixed(1), r: 2.4, anim: 0 });
+        extras.push({ type: "turtle", x: +(72 + rng() * 20).toFixed(1), r: 2.0, act: 0, phase: rng() * 6.28 });
         let ghosts = [];
         if (B && Array.isArray(B.ghosts)) {
           ghosts = B.ghosts.map((g, idx) => {
@@ -569,22 +612,22 @@
           ];
 
           const targetRanges = [
-            [96, 104],
-            [84, 95],
-            [72, 83],
-            [62, 71],
-            [53, 61],
-            [45, 52],
-            [37, 44],
-            [29, 36],
-            [21, 28],
-            [12, 20],
+            [168, 186],
+            [146, 164],
+            [128, 144],
+            [112, 126],
+            [97, 110],
+            [83, 95],
+            [70, 81],
+            [56, 68],
+            [41, 54],
+            [24, 39],
           ];
 
           ghosts = ghostNames.map((name, idx) => {
             const [lo, hi] = targetRanges[idx];
             const dist = Number((lo + rng() * (hi - lo)).toFixed(1));
-            const skips = Math.max(2, Math.round(dist / (4.4 + rng() * 1.3)));
+            const skips = Math.max(2, Math.round(dist / (6.5 + rng() * 2)));
             const skipXs = [];
             let cur = 3.2 + rng() * 2.2;
             const remaining = Math.max(2, dist - cur);
@@ -608,7 +651,15 @@
 
         ghosts.sort((a, b) => b.dist - a.dist);
 
-        return { wind, waveAmp, waveFreq, pads, ducks, ghosts };
+        if (location.search.includes('gallery')) {
+          // DEV: one of each object in a row, for checking how they sit on the water
+          pads.length = 0; ducks.length = 0; extras.length = 0; ghosts = [];
+          pads.push({ x: 6, radius: 2.1, bobPhase: 0, bounceAnim: 0 });
+          extras.push({ type: 'frog', x: 13, r: 2.1, anim: 0 }, { type: 'log', x: 21, r: 3.4, anim: 0 }, { type: 'turtle', x: 29, r: 2.0, act: 0, phase: 0 },
+            { type: 'rock', x: 36, r: 1.5 }, { type: 'tail', x: 50, r: 2.2, act: 0, phase: 1.2, hit: false }, { type: 'fish', x: 57, r: 1.8, act: 0, phase: 0, hit: false }, { type: 'buoy', x: 64, r: 0 });
+          ducks.push({ x: 43, baseX: 43, radius: 1.7, bobPhase: 0, dir: 1, patrolAmp: 0, patrolSpeed: 0, patrolPhase: 0, startle: 0, flip: 0, hit: false });
+        }
+        return { wind, waveAmp, waveFreq, pads, ducks, ghosts, extras };
       })();
 
       const windChip = document.getElementById("windChip");
@@ -709,6 +760,25 @@
           nGain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.08);
           src.connect(hp).connect(nGain).connect(ac.destination);
           src.start(nowT);
+        }
+
+        function fishSlap(big) {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const nowT = ac.currentTime;
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuffer(ac, 0.22);
+          const bp = ac.createBiquadFilter();
+          bp.type = "bandpass"; bp.frequency.setValueAtTime(big ? 900 : 1300, nowT); bp.Q.value = 0.8;
+          const g = ac.createGain();
+          g.gain.setValueAtTime(big ? 0.5 : 0.3, nowT);
+          g.gain.exponentialRampToValueAtTime(0.001, nowT + 0.2);
+          src.connect(bp).connect(g).connect(ac.destination);
+          src.start(nowT);
+          const osc = ac.createOscillator(); osc.type = "sine";
+          osc.frequency.setValueAtTime(180, nowT); osc.frequency.exponentialRampToValueAtTime(70, nowT + 0.12);
+          const og = ac.createGain(); og.gain.setValueAtTime(big ? 0.35 : 0.2, nowT); og.gain.exponentialRampToValueAtTime(0.001, nowT + 0.14);
+          osc.connect(og).connect(ac.destination); osc.start(nowT); osc.stop(nowT + 0.15);
         }
 
         function passPop() {
@@ -862,6 +932,7 @@
           throwWhoosh,
           skipPlip,
           passPop,
+          fishSlap,
           counterTick,
           lilyBoing,
           duckQuack,
@@ -942,9 +1013,10 @@
       let rollupTickAccum = 0;
 
       // Camera & Screen Shake
-      let camX = -3.6;
+      const READY_CAM_X = -6.0; // leaves room on the left to pull the stone back
+      let camX = READY_CAM_X;
       let camZoom = 1.0;
-      let targetCamX = -3.6;
+      let targetCamX = READY_CAM_X;
       let targetZoom = 1.0;
       let shakeMag = 0;
       let shakeX = 0;
@@ -975,6 +1047,15 @@
       const splashColumns = [];
 
       // Swipe Gesture State
+      const PULL_MAX = 120;
+      // Flat, real-looking skips: low hops; tiny 'ta-ta-tak' hops at the end before the plunk
+      const TAIL_MIN_VX = 3.6;
+      const TAIL_MIN_VY = 0.5;
+      const HOP_K = 0.09;
+      const LAUNCH_BASE = 9;
+      const LAUNCH_GAIN = 34;
+      const LAUNCH_TOP = 12; // extra kick only near a full pull
+      const POWER_CURVE = 1.1; // >1: full power only near a full pull
       const swipe = {
         active: false,
         pointerId: null,
@@ -1104,8 +1185,8 @@
           y: wy,
           rx: 0.25,
           maxRx: 1.4 + strength * 1.4,
-          life: 0.75 + strength * 0.25,
-          maxLife: 0.75 + strength * 0.25,
+          life: 1.6 + strength * 0.4,
+          maxLife: 1.6 + strength * 0.4,
           delay,
           color,
         });
@@ -1121,9 +1202,12 @@
         });
       }
 
+      const comboTag = { text: "", t: 0 };
+      const ticker = { text: "", t: 0 };
+      const tips = []; // first-meet name tags, drawn beside the object
       function spawnPopup(wx, wy, text, color = COLORS.deepBlue, bg = COLORS.popupCream, scale = 1.0) {
         // keep at most 2 popups on screen so they never pile up
-        while (popups.length >= 2) popups.shift();
+        popups.length = 0;
         popups.push({
           x: wx,
           y: wy,
@@ -1141,12 +1225,16 @@
         shakeMag = Math.max(shakeMag, amount);
       }
 
+      function hitStop() { triggerSlowMo(0.5, 0.25); camZoom = Math.min(1.25, camZoom * 1.18); }
       function triggerSlowMo(duration, scale = 0.34) {
         slowMoTimer = Math.max(slowMoTimer, duration);
         timeScale = scale;
       }
 
       function resetStoneForAim() {
+        stone.held = null;
+        try { for (const pd of course.pads) pd.hit = false; } catch (_) {}
+        try { for (const e of course.extras) { e.hit = false; if (e.type === "fishT") { e.state = "wait"; e.t = 0; e.wt = 0; e.resT = undefined; } } } catch (_) {}
         stone.x = -1.1;
         stone.y = 1.05;
         stone.vx = 0;
@@ -1164,7 +1252,7 @@
           course.ghosts[i].passedThisThrow = false;
           course.ghosts[i].passPopTimer = 0;
         }
-        targetCamX = -3.6;
+        targetCamX = READY_CAM_X;
         targetZoom = 1.0;
         gameState = STATE.READY;
         updateLiveHUD();
@@ -1172,6 +1260,8 @@
       }
 
       function updateStonesTray() {
+        const lbl = document.getElementById("stonesLabel");
+        if (lbl) lbl.textContent = practice ? "Practice, not ranked" : `${Math.max(0, 3 - currentStoneIdx - (gameState === STATE.DONE ? 1 : 0))}/3 stones left today`;
         for (let idx = 0; idx < stonePipEls.length; idx++) {
           const pip = stonePipEls[idx];
           pip.classList.remove("active", "used");
@@ -1305,7 +1395,8 @@
       function computeSwipeLaunch(dx, dy, flickSpeedPx) {
         const dist = Math.hypot(dx, dy);
         // Power comes mostly from how FAST you flick, a little from how far you drag.
-        const power01 = Math.max(0.08, Math.min(1.0, (flickSpeedPx * 0.75 + Math.min(dist, 220) * 4 - 400) / 2400));
+        // Slingshot: power = how far you pull back (PULL_MAX px = full power)
+        const power01 = Math.max(0.08, Math.min(1.0, Math.pow(Math.max(0, (dist - 18) / (PULL_MAX - 18)), POWER_CURVE)));
 
         const rawAngleRad = Math.atan2(-dy, dx);
         const angleRad = Math.max(-0.85, Math.min(1.05, rawAngleRad));
@@ -1337,6 +1428,7 @@
           advanceNextStone();
           return;
         }
+        if (gameState === STATE.FLYING) { onFlightTap(); return; }
         if (gameState !== STATE.READY) return;
 
         canvas.setPointerCapture(e.pointerId);
@@ -1381,12 +1473,13 @@
         const p = getCanvasPos(e);
         swipe.points.push(p);
 
-        const totalDx = p.x - swipe.startX;
-        const totalDy = p.y - swipe.startY;
+        // Slingshot: launch vector is the opposite of the pull
+        const totalDx = swipe.startX - p.x;
+        const totalDy = swipe.startY - p.y;
         const totalDist = Math.hypot(totalDx, totalDy);
 
-        // Require a rightward sideways swipe
-        if (totalDx < 20 || totalDist < 24) {
+        // Require a pull to the left (back) of at least a little
+        if (totalDx < 16 || totalDist < 24) {
           return;
         }
 
@@ -1411,18 +1504,29 @@
         window.__sim = (power01, angleDeg) => {
           const savedState = gameState;
           gameState = STATE.READY;
-          simTime = 0; for (const d of course.ducks) { d.hit = false; d.flip = 0; d.startle = 0; if (d.baseX !== undefined) d.x = d.baseX; }
+          simTime = 0; for (const e of course.extras) { e.hit = false; e.act = 0; if (e.type === 'fishT') { e.state = 'wait'; e.t = 0; e.wt = 0; e.resT = undefined; e.simErr = undefined; } stone.held = null; } for (const pd of course.pads) pd.hit = false; for (const d of course.ducks) { d.hit = false; d.flip = 0; d.startle = 0; if (d.baseX !== undefined) d.x = d.baseX; }
           launchStone(power01, angleDeg * Math.PI / 180, angleDeg);
           let n = 0;
-          while (!stone.sunk && n < 60000) { stepPhysics(FIXED_DT); n++; }
+          while (!stone.sunk && n < 60000) { fishClock(FIXED_DT / timeScale); stepPhysics(FIXED_DT); n++; }
+          window.__lastFishMet = course.extras.filter((e) => e.type === 'fishT' && e.state !== 'wait').length;
           const r = { dist: +stone.x.toFixed(1), skips: stone.skips };
           return r;
         };
         window.__aim = (dx, dy, spd) => computeSwipeLaunch(dx, dy, spd);
+        // DEV: drop a slow stone onto a lily pad, count hops until it sinks
+        window.__padTest = (vx) => {
+          const pad = course.pads.find((p) => p.x > 30);
+          gameState = STATE.READY; simTime = 0; for (const pd of course.pads) pd.hit = false; for (const e of course.extras) e.hit = false;
+          launchStone(0.3, 0.1, 6);
+          stone.x = pad.x - 0.6; stone.y = 0.3; stone.vx = vx; stone.vy = -0.5;
+          let n = 0, onPad = 0, lastSk = 0;
+          while (!stone.sunk && n < 60000) { stepPhysics(FIXED_DT); n++; if (stone.skips > lastSk) { if (Math.abs(stone.x - pad.x) <= pad.radius) onPad++; lastSk = stone.skips; } }
+          return { vx, padX: pad.x, hopsOnPad: onPad, skips: stone.skips, end: +stone.x.toFixed(1), seconds: +(n * FIXED_DT).toFixed(1) };
+        };
       }
       function launchStone(power01, angleRad, angleDeg) {
         hasEverThrown = true;
-        const launchSpeed = 8 + power01 * 18;
+        const launchSpeed = LAUNCH_BASE + power01 * LAUNCH_GAIN + Math.pow(power01, 4) * LAUNCH_TOP;
 
         // Deterministic spin noise +-5% given same inputs
         const throwSeed = hashString(
@@ -1431,10 +1535,12 @@
         const spinNoise = ((throwSeed % 1001) / 1000) * 0.10 - 0.05;
 
         const sweetDiff = Math.abs(angleDeg - 12);
-        const angleQuality = Math.max(0, Math.min(1, Math.pow(Math.max(0, 1 - sweetDiff / 16), 1.2)));
+        const angleQuality = Math.max(0, Math.min(1, Math.pow(Math.max(0, 1 - sweetDiff / 13), 1.3)));
 
         stone.x = -0.6;
-        stone.y = 0.72;
+        stone.y = 0.45;
+        stone.nextMilestone = 300;
+        stone.boostT = 0;
         stone.vx = Math.cos(angleRad) * launchSpeed;
         stone.vy = Math.sin(angleRad) * launchSpeed;
         stone.rot = 0;
@@ -1457,8 +1563,8 @@
         targetZoom = 0.8;
 
         SFX.throwWhoosh(power01);
-        haptic(18);
-        triggerShake(4 + power01 * 6);
+        haptic([12, 20, 30]);
+        triggerShake(6 + power01 * 9);
         spawnParticles(stone.x, stone.y, 8, "splash");
       }
 
@@ -1595,7 +1701,7 @@
             const g = course.ghosts[i];
             if (!g.passedThisThrow && g.dist > 0 && stone.x >= g.dist && stone.x > 0.5) {
               g.passedThisThrow = true;
-              g.passPopTimer = 1.65;
+              g.passPopTimer = 0; ticker.text = `passed ${g.name}`; ticker.t = 1.6;
               SFX.passPop();
             }
           }
@@ -1612,6 +1718,35 @@
             spawnPopup(stone.x, Math.max(1.5, stone.y + 0.9), "new #1", COLORS.deepBlue, COLORS.mint, 1.3);
           }
 
+          // DEV ?auto: taps perfectly (for demo captures)
+          if (location.search.includes('auto')) {
+            const af = activeFish();
+            if (af) {
+              if (af.simErr === undefined) {
+                const fg = window.__forceGrade;
+                if (fg) af.simErr = fg === "PERFECT" ? 0 : fg === "GOOD" ? (greenHalf(af) + G_YELLOW) / 2 : 9;
+                else { const sg = window.__skillSigma || 0; let g = 0; for (let k = 0; k < 6; k++) g += Math.random(); af.simErr = (g - 3) * sg * 1.41; }
+              }
+              const tgt = 0.5 + af.simErr;
+              if (af.wt > 0.3 && Math.abs(gaugeNeedle(af.wt - TOUCH_LAG, af) - tgt) < 0.02) judgeFish(af);
+            }
+          }
+          if (stone.boostT > 0) stone.boostT = Math.max(0, stone.boostT - dt);
+          // distance milestones: small celebration at 300, 400, 500 ...
+          if (stone.x >= (stone.nextMilestone || 300)) {
+            const m = stone.nextMilestone || 300; stone.nextMilestone = m + 100;
+            spawnPopup(stone.x, 3.4, `${m} m!`, COLORS.ink, COLORS.white, 1.2);
+            spawnParticles(stone.x, 1.5, 28, "gold"); haptic([20, 30, 20]); SFX.successFanfare();
+          }
+          // Fish: a timing window opens as the stone comes close
+          for (let i = 0; i < course.extras.length; i++) {
+            const e = course.extras[i];
+            if (e.type !== "fishT") continue;
+            if (e.state === "wait" && !slapFish() && stone.x > e.x - 9 && stone.x < e.x - 1) { e.state = "window"; e.wt = 0; haptic(35); }
+            if (e.state === "slap" && !e.hit && stone.held) { stone.x = stone.held.x; stone.y = stone.held.y; stone.vx = stone.held.vx; stone.vy = 0; }
+          }
+          for (let i = 0; i < course.ducks.length; i++) if (course.ducks[i].x > stone.x && course.ducks[i].x - stone.x < 14) maybeTip("duck", course.ducks[i].x);
+
           // Check low-flying duck collision
           for (let i = 0; i < course.ducks.length; i++) {
             const duck = course.ducks[i];
@@ -1620,7 +1755,7 @@
               duck.startle = 1.0;
               duck.flip = 1.0;
               // Bonk off the duck's head: funny, costs speed, run continues
-              stone.vx *= 0.8;
+              stone.vx *= 0.93;
               stone.vy = 3.2;
               stone.y = Math.max(stone.y, 0.5);
               stone.skips += 1;
@@ -1630,7 +1765,7 @@
               triggerShake(9);
               triggerSlowMo(0.22, 0.4);
               spawnParticles(duck.x, 0.65, 16, "feather");
-              spawnPopup(duck.x, 1.9, "quack!", COLORS.deepBlue, COLORS.featherGold, 1.15);
+              hitStop();
               updateLiveHUD();
               continue;
             }
@@ -1684,23 +1819,231 @@
 
         // Smooth camera follow / zoom-out to whole path
         if (gameState === STATE.FLYING || gameState === STATE.SINKING) {
-          const leadOffset = (viewW / (baseScalePx() * camZoom)) * 0.28;
+          const leadOffset = (viewW / (baseScalePx() * camZoom)) * (0.2 - 0.12 * Math.min(1, stone.boostT || 0));
+          targetZoom = Math.max(0.6, 0.86 - Math.max(0, stone.vx) * 0.006);
           targetCamX = Math.max(-3.6, stone.x - leadOffset);
+          const sf = slapFish();
+          if (sf) { targetZoom = 1.55; targetCamX = sf.sx - (viewW / (baseScalePx() * camZoom)) * 0.55; }
         } else if (gameState === STATE.SETTLE) {
           const spanM = Math.max(14, stone.x + 5.2);
           const fitZoom = viewW / (spanM * baseScalePx());
           targetZoom = Math.max(0.14, Math.min(0.95, fitZoom));
           targetCamX = -2.2;
         }
-        camX += (targetCamX - camX) * (1 - Math.pow(0.002, dt));
+        const camK = slapFish() ? 0.02 : gameState === STATE.FLYING ? 0.0003 : 0.002;
+        camX += (targetCamX - camX) * (1 - Math.pow(camK, dt / Math.max(0.05, timeScale) * (slapFish() ? 1 : timeScale)));
+        if (slapFish()) camZoom += (targetZoom - camZoom) * (1 - Math.pow(0.0005, dt / timeScale));
+        if (window.__cam) { camX = window.__cam.x; camZoom = window.__cam.z; }
         camZoom += (targetZoom - camZoom) * (1 - Math.pow(0.01, dt));
       }
 
+      const TIPS = { fishT: "Tap when the ring closes!", turtle: "Turtle: hop over it", duck: "Duck: slows you" };
+      const seenTips = (() => { try { return new Set(JSON.parse(localStorage.getItem("skipstones_tips") || "[]")); } catch (_) { return new Set(); } })();
+      function maybeTip(type, wx) {
+        if (!TIPS[type] || seenTips.has(type)) return;
+        seenTips.add(type);
+        try { localStorage.setItem("skipstones_tips", JSON.stringify([...seenTips])); } catch (_) {}
+        tips.length = 0; tips.push({ x: wx, text: TIPS[type], t: 1.8 });
+      }
+
+      // ---- Tap play: perfect skips + fish tail-slap timing ----
+      const tap = { last: -9, contact: -9, judged: true, combo: 0 };
+      let tapHintShown = false;
+      try { tapHintShown = localStorage.getItem("skipstones_taphint") === "1"; } catch (_) {}
+      function activeFish() {
+        for (const e of course.extras) if (e.type === "fishT" && e.state === "window") return e;
+        return null;
+      }
+      function slapFish() {
+        for (const e of course.extras) if (e.type === "fishT" && e.state === "slap") return e;
+        return null;
+      }
+      function perfectSkip() {
+        tap.judged = true; tap.combo += 1;
+        stone.vx *= 1.025; stone.vy *= 1.6;
+        spawnRipple(stone.x, 0, 1.6, COLORS.perfect);
+        comboTag.text = tap.combo > 1 ? `perfect x${tap.combo}` : "perfect"; comboTag.t = 0.9;
+        SFX.skipPlip(stone.skips + 4); haptic(16); triggerShake(3);
+      }
+      function onFlightTap() {
+        const f = activeFish();
+        if (f) { judgeFish(f); return; }
+      }
+      // Gauge: needle sweeps left-right (one round trip per real second); green = PERFECT, yellow = GOOD
+      const GAUGE_PERIOD = 1.1, TOUCH_LAG = 0.03; // touch latency compensation (s)
+      function gaugeNeedle(wt, f) { const q = ((Math.max(0, wt) / (f ? gaugePeriod(f) : GAUGE_PERIOD)) % 1) * 2; return q < 1 ? q : 2 - q; }
+      const G_YELLOW = 0.26; // half-widths
+      function greenHalf(f) { const i = (f && f.idx) || 0; return i < 3 ? [0.09, 0.07, 0.055][i] : Math.max(0.04, 0.055 - 0.005 * (i - 2)); } // 18% / 14% / 11% ... down to 8%
+      function gaugePeriod(f) { return Math.max(0.7, 1.1 - 0.08 * ((f && f.idx) || 0)); } // faster each fish
+      const GAUGE_WIN = 2.9; // real seconds the window stays open
+      const SLAP_IMPACT = 0.56, SLAP_END = 1.05; // real seconds
+      let gaugeDemoDone = false;
+      try { gaugeDemoDone = localStorage.getItem("skipstones_gaugedemo") === "1"; } catch (_) {}
+      function fishLen(f) { return 2.3 * (1 + 0.12 * Math.min(5, f.idx || 0)); }
+      function judgeFish(f) {
+        // judge on the needle the player saw when the finger landed (pointerdown, minus touch lag); freeze it there
+        const n = gaugeNeedle(Math.max(0, f.wt - (window.__noLag ? 0 : TOUCH_LAG)), f), d = Math.abs(n - 0.5);
+        f.needle = n; f.resT = 0;
+        f.grade = d <= greenHalf(f) ? "PERFECT" : d <= G_YELLOW ? "GOOD" : "MISS";
+        if (!gaugeDemoDone) { gaugeDemoDone = true; try { localStorage.setItem("skipstones_gaugedemo", "1"); } catch (_) {} }
+        if (f.grade === "MISS") { missFish(f); return; }
+        // hold the stone in the air; the fish rises behind it and whips its tail into it
+        f.state = "slap"; f.t = 0; f.hit = false;
+        f.sx = stone.x; f.sy = Math.max(stone.y, 0.55);
+        stone.held = { x: f.sx, y: f.sy, vx: Math.max(stone.vx, 6) };
+        const L = fishLen(f), tip = fishSpineWorld(f, SLAP_IMPACT, 0, 0, L);
+        f.ax = f.sx - tip[tip.length - 1].x; f.ay = f.sy - tip[tip.length - 1].y;
+        timeScale = 0.3;
+        haptic(20); SFX.lilyBoing();
+        spawnRipple(f.ax, 0, 1.8);
+      }
+      function missFish(f) {
+        f.state = "miss"; f.t = 0; f.mx = stone.x + 2.2; timeScale = 1;
+        spawnRipple(f.mx, 0, 1.2);
+      }
+      function fishSlapImpact(f) {
+        f.hit = true;
+        if (!stone.held) return;
+        const big = f.grade === "PERFECT";
+        const k = 1 + 0.15 * Math.min(8, f.idx || 0); // fish further out hit harder
+        stone.x = f.sx; stone.y = f.sy;
+        stone.vx = big ? Math.max(stone.held.vx + 6, Math.min(46, stone.held.vx * 1.2 + 4 * k)) : stone.held.vx * 1.06 + 1.2;
+        stone.vy = big ? 9.5 : 6.5;
+        // show what the slap gave you: the airborne leap it creates
+        const leap = Math.round(stone.vx * (2 * stone.vy / GRAVITY));
+        f.gain = leap; f.resT = Math.min(f.resT || 0, 0.15); // keep the result on screen a bit longer
+        stone.boostT = big ? 1.2 : 0.6;
+        (window.__impacts = window.__impacts || []).push({ g: f.grade, x: +f.sx.toFixed(1), before: +stone.held.vx.toFixed(1), after: +stone.vx.toFixed(1) });
+        stone.held = null; stone.fishLaunch = true;
+        triggerShake(big ? 14 : 8); haptic(big ? [50, 20, 70] : [30, 20, 30]);
+        SFX.fishSlap(big);
+        spawnParticles(f.sx, f.sy, big ? 34 : 20, "splash"); spawnRipple(f.sx, 0, 2.6);
+      }
+      // Fish moments run on the real clock (called once per frame, or per step in the simulator)
+      window.__gaugeTest = (wt) => { const f = { wt, idx: 0 }; const n = gaugeNeedle(Math.max(0, wt - (window.__noLag ? 0 : TOUCH_LAG))); const d = Math.abs(n - 0.5); return { n, grade: d <= greenHalf(f) ? 'PERFECT' : d <= G_YELLOW ? 'GOOD' : 'MISS' }; };
+      window.__dbg = () => { const f = course.extras.find((e) => e.type === "fishT" && e.state !== "wait"); return { st: gameState, ts: timeScale, z: camZoom, camX, sx: stone.x, sy: stone.y, held: !!stone.held, f: f && { x: f.x, state: f.state, t: f.t, wt: f.wt, ax: f.ax, ay: f.ay, sx: f.sx, grade: f.grade } }; };
+      function fishMomentActive() {
+        if (gameState !== STATE.FLYING) return false;
+        for (const e of course.extras) if (e.type === "fishT" && (e.state === "window" || e.state === "slap")) return true;
+        return false;
+      }
+      function fishClock(rdt) {
+        if (gameState !== STATE.FLYING && gameState !== STATE.SINKING) return;
+        for (const e of course.extras) {
+          if (e.type !== "fishT") continue;
+          if (e.resT !== undefined) e.resT += rdt;
+          if (e.state === "window") {
+            e.wt += rdt;
+            const left = Math.max(0.2, GAUGE_WIN - e.wt);
+            const gap = Math.max(0.05, (e.x - 1) - stone.x);
+            timeScale = Math.max(0.01, Math.min(0.25, gap / (Math.max(1, stone.vx) * left)));
+            if (e.wt > GAUGE_WIN || stone.vx <= 0.2) { e.grade = "MISS"; e.needle = gaugeNeedle(e.wt, e); e.resT = 0; missFish(e); }
+          } else if (e.state === "slap") {
+            e.t += rdt;
+            if (!e.hit && e.t >= SLAP_IMPACT) fishSlapImpact(e);
+            timeScale = e.t < SLAP_END ? 0.3 : 1;
+            if (e.t >= SLAP_END) { e.state = "done"; timeScale = 1; }
+          } else if (e.state === "miss") { e.t += rdt; if (e.t > 0.9) e.state = "done"; }
+        }
+      }
+      function easeIO(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+      function easeOut(x) { x = Math.max(0, Math.min(1, x)); return 1 - (1 - x) * (1 - x); }
+      // tail direction angle (world, head -> tail) and body curl over time
+      function slapA(u) {
+        const P = Math.PI;
+        if (u < 0.18) return -P / 2;
+        if (u < 0.38) return -P / 2 - 0.45 * P * easeIO((u - 0.18) / 0.20);           // cock the tail back
+        if (u < SLAP_IMPACT) { const q = (u - 0.38) / (SLAP_IMPACT - 0.38); return -0.95 * P - (1.05 * P + 0.5) * q * q; } // whip, accelerating
+        return -2 * P - 0.5 - 0.7 * easeOut((u - SLAP_IMPACT) / 0.45);                  // follow through
+      }
+      function slapC(u) {
+        if (u < 0.18) return 0.25 * Math.sin(u * 40);
+        if (u < 0.38) return 1.6 * easeIO((u - 0.18) / 0.20);
+        if (u < SLAP_IMPACT) return 1.6 - 2.1 * easeIO((u - 0.38) / (SLAP_IMPACT - 0.38));
+        return -0.5 * (1 - easeOut((u - SLAP_IMPACT) / 0.45));
+      }
+      function slapHead(f, u, L) {
+        if (u < 0.2) { const k = easeOut(u / 0.2); return { x: -0.25 * L + 0.15 * L * k, y: -1.7 * L + 1.95 * L * k }; }
+        if (u < SLAP_IMPACT) { const k = easeIO((u - 0.2) / (SLAP_IMPACT - 0.2)); return { x: -0.1 * L + 0.1 * L * k, y: 0.25 * L - 0.25 * L * k }; }
+        const k = (u - SLAP_IMPACT) / (SLAP_END - SLAP_IMPACT);
+        return { x: 0.5 * L * k, y: 0.6 * L * k - 2.4 * L * k * k };
+      }
+      function fishSpineWorld(f, u, hx, hy, L) {
+        const N = 10, seg = L / (N - 1), lag = 0.005;
+        const pts = [{ x: hx, y: hy, t: 0 }];
+        for (let i = 1; i < N; i++) {
+          const ui = u - lag * i;
+          const a = slapA(ui) + slapC(ui) * (i / (N - 1));
+          pts.push({ x: pts[i - 1].x + Math.cos(a) * seg, y: pts[i - 1].y + Math.sin(a) * seg, t: i / (N - 1) });
+        }
+        return pts;
+      }
+
       function handleWaterContact(surfY) {
+        if (stone.skips >= 90 || stone.vx < 1.2) { beginSink(false); return; } // safety: no endless tiny hops
+        // after a fish launch the stone lands flat and keeps skimming
+        if (stone.fishLaunch) {
+          stone.fishLaunch = false; stone.skips += 1; stone.y = surfY + 0.03;
+          stone.vy = Math.max(TAIL_MIN_VY, stone.vx * HOP_K); stone.skipMarks.push(stone.x);
+          spawnRipple(stone.x, surfY, 1.8); spawnParticles(stone.x, surfY + 0.1, 16, "splash"); SFX.skipPlip(stone.skips);
+          updateLiveHUD(); return;
+        }
+
+        // Whole-lake objects first
+        for (let i = 0; i < course.extras.length; i++) {
+          const e = course.extras[i];
+          if (!e.r || e.hit || Math.abs(stone.x - e.x) > e.r) continue;
+          e.hit = true; // every lake object acts once per throw
+          if (e.type === "frog") {
+            e.anim = 1; stone.skips += 1; stone.y = surfY + 0.06;
+            stone.vy = Math.max(3.2, Math.abs(stone.vy) * 1.5);
+            stone.skipMarks.push(stone.x); SFX.lilyBoing(); haptic(20); triggerShake(5); hitStop();
+            spawnRipple(e.x, surfY, 1.2);
+            updateLiveHUD(); return;
+          }
+          if (e.type === "log") {
+            e.anim = 1; stone.skips += 1; stone.y = surfY + 0.05;
+            stone.vx *= 1.05; stone.vy = Math.max(0.9, Math.abs(stone.vy) * 0.5);
+            stone.skipMarks.push(stone.x); SFX.skipPlip(stone.skips); haptic(14); triggerShake(3); hitStop();
+            
+            updateLiveHUD(); return;
+          }
+          if (e.type === "tail" && !e.hit) {
+            e.hit = true; e.act = 1; stone.skips += 1; stone.y = surfY + 0.05;
+            stone.vx += 4.5; stone.vy = 1.3;
+            stone.skipMarks.push(stone.x); SFX.duckQuack && SFX.skipPlip(stone.skips + 6);
+            haptic([30, 20, 40]); triggerShake(10); triggerSlowMo(0.3, 0.35); hitStop();
+            spawnParticles(e.x, surfY + 0.2, 22, "splash"); spawnRipple(e.x, surfY, 2.2);
+            updateLiveHUD(); return;
+          }
+          if (e.type === "turtle") {
+            e.act = 1; stone.y = surfY + 0.1;
+            stone.vx *= 0.55; stone.vy = 2.2; tap.combo = 0;
+            SFX.duckQuack(); haptic([40, 30, 40]); triggerShake(9); hitStop();
+            spawnPopup(e.x, 2.4, "thud!", COLORS.ink, COLORS.white, 0.9);
+            spawnRipple(e.x, surfY, 1.3);
+            updateLiveHUD(); return;
+          }
+          if (e.type === "rock") {
+            e.hit = true; stone.y = surfY + 0.1; stone.vx *= 0.75; stone.vy = 3.0; stone.skips += 1; stone.skipMarks.push(stone.x);
+            triggerShake(9); haptic([40, 30, 40]); hitStop();
+            spawnParticles(stone.x, surfY + 0.2, 14, "splash");
+            spawnPopup(e.x, surfY + 1.6, "clonk!", COLORS.ink, COLORS.white, 0.9);
+            updateLiveHUD(); return;
+          }
+          if (e.type === "weed") {
+            e.act = 1; stone.y = surfY + 0.04; stone.vx *= 0.86; stone.vy = Math.max(TAIL_MIN_VY, stone.vx * HOP_K * 0.7); stone.skips += 1; stone.skipMarks.push(stone.x);
+            haptic(25); spawnRipple(e.x, surfY, 1.4);
+            ticker.text = "caught in weeds"; ticker.t = 1.0;
+            updateLiveHUD(); return;
+          }
+        }
         // 1. Check Lily Pad Bonus first!
         for (let i = 0; i < course.pads.length; i++) {
           const pad = course.pads[i];
-          if (Math.abs(stone.x - pad.x) <= pad.radius) {
+          // each pad helps once, and only while the stone still has real speed
+          if (!pad.hit && stone.vx >= 4.5 && Math.abs(stone.x - pad.x) <= pad.radius) {
+            pad.hit = true;
             pad.bounceAnim = 1.0;
             stone.y = surfY + 0.06;
             stone.skips += 1;
@@ -1714,7 +2057,7 @@
             triggerSlowMo(0.24, 0.36);
             spawnRipple(pad.x, surfY, 1.3, COLORS.lilyRipple);
             spawnParticles(pad.x, surfY + 0.1, 14, "lily");
-            spawnPopup(pad.x, surfY + 1.5, "lily +1", COLORS.deepBlue, COLORS.lilyGreen, 0.9);
+            hitStop();
             updateLiveHUD();
             return;
           }
@@ -1723,8 +2066,8 @@
         // 2. Normal Water Skip check
         const impactAngleDeg = (Math.atan2(-stone.vy, Math.max(0.01, stone.vx)) * 180) / Math.PI;
         const q = stone.angleQuality;
-        const maxImpact = 22.0 + q * 8.0;
-        const minVx = 6.0;
+        const maxImpact = 19.0 + q * 8.0;
+        const minVx = TAIL_MIN_VX;
         const steepRelease = stone.releaseAngleDeg > 28 || stone.releaseAngleDeg < -3;
         const canSkip = !steepRelease && stone.vx >= minVx && impactAngleDeg <= maxImpact;
 
@@ -1732,9 +2075,9 @@
           stone.skips += 1;
           stone.y = surfY + 0.03;
 
-          const retention = Math.min(0.93, (0.80 + 0.12 * Math.pow(q, 1.5)) * (1 + stone.spinNoise * 0.3));
+          const retention = Math.min(0.92, (0.785 + 0.1 * Math.pow(q, 1.5)) * (1 + stone.spinNoise * 0.3));
           stone.vx *= retention;
-          stone.vy = Math.max(1.1, stone.vx * (0.11 + 0.05 * q));
+          stone.vy = Math.max(TAIL_MIN_VY, stone.vx * (HOP_K + 0.05 * q));
           stone.skipMarks.push(stone.x);
 
           SFX.skipPlip(stone.skips);
@@ -1785,7 +2128,7 @@
             bg = COLORS.mintPale;
             sc = 1.05;
           }
-          spawnPopup(stone.x, surfY + 1.25, label, color, bg, sc);
+          comboTag.text = label; comboTag.t = 0.9;
           updateLiveHUD();
         } else {
           spawnPopup(stone.x, surfY + 1.25, "kerplunk", COLORS.popupCream, COLORS.coral, 1.15);
@@ -1818,8 +2161,9 @@
         const skips = stone.skips;
         const skipXs = stone.skipMarks.slice(0, 60).map((x) => Number(x.toFixed(1)));
         roundThrows.push({ dist, skips, skipXs });
+        if (!practice) { try { localStorage.setItem(ROUND_KEY, JSON.stringify(roundThrows)); } catch (_) {} }
 
-        if (dist > dayState.bestDist || (dist === dayState.bestDist && skips > dayState.bestSkips)) {
+        if (!practice && dist > dayState.bestDist || (dist === dayState.bestDist && skips > dayState.bestSkips)) {
           dayState.bestDist = dist;
           dayState.bestSkips = skips;
           saveDayState(dayState);
@@ -1840,7 +2184,7 @@
       }
 
       async function advanceNextStone() {
-        if (currentStoneIdx < 2) {
+        if (!practice && currentStoneIdx < 2) {
           currentStoneIdx += 1;
           updateStonesTray();
           resetStoneForAim();
@@ -1901,8 +2245,9 @@
           if (t.dist > best.dist || (t.dist === best.dist && t.skips > best.skips)) best = t;
         }
 
+        const wasPractice = practice;
         let bridgeRes = null;
-        if (B && window.DailyBridge && typeof window.DailyBridge.submit === "function") {
+        if (!wasPractice && B && window.DailyBridge && typeof window.DailyBridge.submit === "function") {
           try {
             bridgeRes = await window.DailyBridge.submit({
               score: best.dist,
@@ -1913,7 +2258,12 @@
           }
         }
 
-        const boardDist = bridgeRes ? Math.max(best.dist, Number(bridgeRes.best) || best.dist) : Math.max(best.dist, dayState.bestDist);
+        if (wasPractice) { showPracticeCard(best); return; }
+        if (!wasPractice) {
+          practice = true;
+          try { localStorage.setItem(PLAYED_KEY, "1"); localStorage.removeItem(ROUND_KEY); } catch (_) {}
+        }
+        const boardDist = wasPractice ? dayState.bestDist : bridgeRes ? Math.max(best.dist, Number(bridgeRes.best) || best.dist) : Math.max(best.dist, dayState.bestDist);
         const boardSkips = best.dist >= dayState.bestDist ? best.skips : dayState.bestSkips;
         if (bridgeRes && bridgeRes.best > dayState.bestDist) {
           dayState.bestDist = Number(bridgeRes.best);
@@ -1926,9 +2276,11 @@
         const beatCount = bridgeRes
           ? Number(bridgeRes.beat) || 0
           : course.ghosts.filter((g) => best.dist > g.dist).length;
-        const isTop = bridgeRes ? Boolean(bridgeRes.isTop) : myRank === 1;
+        const isTop = !wasPractice && (bridgeRes ? Boolean(bridgeRes.isTop) : myRank === 1);
         const streak = bridgeRes && bridgeRes.streak ? Number(bridgeRes.streak) : 0;
 
+        rankedSummary = { dist: best.dist, rank: myRank, players: totalPlayers };
+        try { localStorage.setItem(RANKED_KEY, JSON.stringify(rankedSummary)); } catch (_) {}
         lastRoundBest = {
           dist: best.dist,
           skips: best.skips,
@@ -1940,14 +2292,16 @@
         if (myRank <= 3) SFX.successFanfare();
 
         const rankBadge = document.getElementById("rankBadge");
-        rankBadge.textContent = `${myRank} of ${totalPlayers} today`;
+        rankBadge.textContent = wasPractice ? "Practice, not ranked" : `${ordinalOf(myRank)} of ${totalPlayers} today`;
         rankBadge.classList.toggle("top1", isTop);
 
         document.getElementById("resDistance").textContent = `${best.dist.toFixed(1)} m`;
         document.getElementById("resSkips").textContent = `${best.skips} ${best.skips === 1 ? "skip" : "skips"}`;
         const streakTxt = streak > 1 ? `, ${streak}-day streak` : "";
-        document.getElementById("resPassed").textContent =
-          `Passed ${beatCount} ${beatCount === 1 ? "player" : "players"} today${streakTxt}`;
+        document.getElementById("resPassed").textContent = wasPractice
+          ? `Your ranked best today: ${dayState.bestDist.toFixed(1)} m`
+          : `Passed ${beatCount} ${beatCount === 1 ? "player" : "players"} today${streakTxt}`;
+        updateNextLake();
 
         // 3 Attempt Cells
         const attemptsRow = document.getElementById("attemptsRow");
@@ -1994,8 +2348,44 @@
         lakeOptBtns.forEach((b) => b.classList.remove("selected"));
         lakePickerEl.classList.toggle("visible", isTop);
 
+        const card = document.querySelector("#resultModal .result-card");
+        card.classList.remove("show-details");
+        const db = document.getElementById("detailsBtn");
+        db.setAttribute("aria-expanded", "false");
+        db.textContent = "See today’s ranks";
         document.getElementById("resultModal").classList.add("visible");
       }
+
+      // Practice: one throw, then a short card (this throw, today's ranked result, practice again)
+      function showPracticeCard(t) {
+        document.getElementById("resDistance").textContent = `${t.dist.toFixed(1)} m`;
+        document.getElementById("resSkips").textContent = `Practice throw, ${t.skips} ${t.skips === 1 ? "skip" : "skips"}`;
+        const rb = document.getElementById("rankBadge");
+        rb.classList.remove("top1");
+        rb.textContent = rankedSummary && rankedSummary.rank
+          ? `Today's ranked: ${rankedSummary.dist.toFixed(1)} m, ${ordinalOf(rankedSummary.rank)} of ${rankedSummary.players}`
+          : `Today's ranked: ${dayState.bestDist.toFixed(1)} m`;
+        document.getElementById("resPassed").textContent = "Practice does not change your rank.";
+        document.getElementById("attemptsRow").innerHTML = "";
+        lakePickerEl.classList.remove("visible");
+        updateNextLake();
+        const card = document.querySelector("#resultModal .result-card");
+        card.classList.remove("show-details");
+        const db = document.getElementById("detailsBtn");
+        db.setAttribute("aria-expanded", "false");
+        db.textContent = "See today’s ranks";
+        document.getElementById("playAgainBtn").textContent = "Practice again";
+        document.getElementById("resultModal").classList.add("visible");
+      }
+
+      function updateNextLake() {
+        const nowMs = Date.now();
+        const next = new Date(nowMs); next.setUTCHours(24, 0, 0, 0);
+        const mins = Math.max(1, Math.round((next - nowMs) / 60000));
+        const el = document.getElementById("nextLake");
+        if (el) el.textContent = `A new lake opens in ${Math.floor(mins / 60)}h ${mins % 60}m`;
+      }
+      setInterval(() => { if (document.getElementById("resultModal").classList.contains("visible")) updateNextLake(); }, 30000);
 
       document.getElementById("playAgainBtn").addEventListener("click", () => {
         SFX.unlock();
@@ -2144,6 +2534,8 @@
         ctx.closePath();
         ctx.fill();
 
+        drawFarLandmarks(waterScreenY);
+
         ctx.fillStyle = PAL.hills[2];
         ctx.beginPath();
         ctx.moveTo(0, waterScreenY);
@@ -2155,6 +2547,159 @@
         ctx.lineTo(viewW, waterScreenY);
         ctx.closePath();
         ctx.fill();
+      }
+
+      // ---- Scenery that changes as you go further (reward for distance) ----
+      const SCENE_CAM = () => (gameState === STATE.SETTLE || gameState === STATE.DONE ? -99 : camX);
+      function farX(wx) { return viewW * 0.55 + (wx - SCENE_CAM()) * 7; } // same parallax as the middle hills
+      function duskAmt() { return Math.max(0, Math.min(1, (SCENE_CAM() - 185) / 70)); }
+      function drawFarLandmarks(wy) {
+        const cx = SCENE_CAM();
+        // deeper sunset + stars past 200 m
+        const dk = duskAmt();
+        if (dk > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.38 * dk; ctx.fillStyle = COLORS.dusk; ctx.fillRect(0, 0, viewW, wy);
+          ctx.globalAlpha = dk; ctx.fillStyle = COLORS.white;
+          for (let i = 0; i < 26; i++) {
+            const sx = (i * 97.3 + 13) % viewW, sy = (i * 53.7) % (wy * 0.55) + 8;
+            ctx.globalAlpha = dk * (0.45 + 0.4 * Math.sin(simTime * 1.7 + i));
+            ctx.fillRect(sx, sy, i % 4 === 0 ? 2.4 : 1.6, i % 4 === 0 ? 2.4 : 1.6);
+          }
+          ctx.restore();
+        }
+        if (cx > 245) drawNightSky(wy, cx);
+        if (cx < 60) return;
+        ctx.save();
+        ctx.fillStyle = PAL.hills[2]; ctx.strokeStyle = PAL.hills[2];
+        // 100 m+: small island with a tree, a far arched bridge
+        let x = farX(118);
+        if (x > -120 && x < viewW + 120) {
+          ctx.beginPath(); ctx.ellipse(x, wy - 2, 56, 14, 0, Math.PI, 0); ctx.fill();
+          ctx.fillRect(x + 8, wy - 40, 4, 28);
+          ctx.beginPath(); ctx.arc(x + 10, wy - 44, 13, 0, 6.28); ctx.arc(x + 1, wy - 36, 9, 0, 6.28); ctx.arc(x + 20, wy - 36, 9, 0, 6.28); ctx.fill();
+        }
+        x = farX(140);
+        if (x > -160 && x < viewW + 160) {
+          ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 80, wy - 4); ctx.quadraticCurveTo(x, wy - 54, x + 80, wy - 4); ctx.stroke();
+          ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 80, wy - 14); ctx.quadraticCurveTo(x, wy - 64, x + 80, wy - 14); ctx.stroke();
+          for (let k = -3; k <= 3; k++) { const px = x + k * 20, t = (px - (x - 80)) / 160, py = wy - 4 - 50 * 4 * t * (1 - t) * 0.5 * 2 * 0.5; ctx.fillRect(px - 1, py - 10, 2, 10); }
+        }
+        // 150 m+: lighthouse with a sweeping beam, a pavilion (jeongja)
+        x = farX(168);
+        if (x > -140 && x < viewW + 140) {
+          ctx.beginPath(); ctx.ellipse(x, wy - 2, 30, 9, 0, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x - 9, wy - 6); ctx.lineTo(x - 5, wy - 76); ctx.lineTo(x + 5, wy - 76); ctx.lineTo(x + 9, wy - 6); ctx.closePath(); ctx.fill();
+          ctx.fillRect(x - 8, wy - 88, 16, 12);
+          ctx.beginPath(); ctx.moveTo(x - 9, wy - 88); ctx.lineTo(x, wy - 98); ctx.lineTo(x + 9, wy - 88); ctx.fill();
+          const ba = Math.sin(simTime * 0.9) * 0.5;
+          ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = COLORS.beam;
+          ctx.beginPath(); ctx.moveTo(x, wy - 82); ctx.lineTo(x - 150, wy - 82 - 40 + ba * 80); ctx.lineTo(x - 150, wy - 82 + 10 + ba * 80); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(x, wy - 82, 4, 0, 6.28); ctx.fill(); ctx.restore();
+        }
+        x = farX(188);
+        if (x > -100 && x < viewW + 100) {
+          ctx.fillRect(x - 30, wy - 12, 60, 5);
+          for (const px of [-24, -8, 8, 24]) ctx.fillRect(x + px - 1.5, wy - 34, 3, 24);
+          ctx.beginPath(); ctx.moveTo(x - 42, wy - 36); ctx.quadraticCurveTo(x - 30, wy - 34, x - 20, wy - 46); ctx.lineTo(x + 20, wy - 46); ctx.quadraticCurveTo(x + 30, wy - 34, x + 42, wy - 36); ctx.lineTo(x + 30, wy - 30); ctx.lineTo(x - 30, wy - 30); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x - 20, wy - 46); ctx.lineTo(x, wy - 56); ctx.lineTo(x + 20, wy - 46); ctx.fill();
+        }
+        ctx.restore();
+      }
+      function nightAmt() { return Math.max(0, Math.min(1, (SCENE_CAM() - 250) / 110)); }
+      function drawNightSky(wy, cx) {
+        ctx.save();
+        const nt = nightAmt();
+        ctx.globalAlpha = 0.6 * nt; ctx.fillStyle = COLORS.night; ctx.fillRect(0, 0, viewW, wy);
+        // moon rises 250-320 m
+        const mr = Math.min(1, (cx - 245) / 70);
+        const mx = viewW * 0.28, my = wy - 40 - mr * (wy * 0.45);
+        ctx.globalAlpha = 0.25 * mr; ctx.fillStyle = COLORS.beam; ctx.beginPath(); ctx.arc(mx, my, 34, 0, 6.28); ctx.fill();
+        ctx.globalAlpha = mr; ctx.beginPath(); ctx.arc(mx, my, 16, 0, 6.28); ctx.fill();
+        ctx.fillStyle = COLORS.dusk; ctx.globalAlpha = 0.35 * mr; ctx.beginPath(); ctx.arc(mx + 5, my - 3, 4, 0, 6.28); ctx.arc(mx - 4, my + 5, 2.5, 0, 6.28); ctx.fill();
+        // milky way band from 340 m
+        const mw = Math.max(0, Math.min(1, (cx - 340) / 60));
+        if (mw > 0) {
+          ctx.fillStyle = COLORS.white;
+          for (let i = 0; i < 140; i++) {
+            const t = (i * 0.618) % 1, sx = t * viewW, band = Math.sin(i * 12.9898) * 43758.5453 % 1;
+            const sy = wy * 0.62 - t * wy * 0.5 + band * 26;
+            ctx.globalAlpha = mw * (0.15 + 0.35 * ((i * 7) % 5) / 5);
+            ctx.fillRect(sx, sy, 1.4, 1.4);
+          }
+          ctx.globalAlpha = 0.12 * mw; ctx.lineWidth = 34; ctx.strokeStyle = COLORS.beam;
+          ctx.beginPath(); ctx.moveTo(-20, wy * 0.66); ctx.lineTo(viewW + 20, wy * 0.1); ctx.stroke();
+        }
+        // shooting stars from 420 m
+        if (cx > 420) {
+          const k = (simTime * 0.5) % 1, i = Math.floor(simTime * 0.5);
+          const sx = ((i * 137) % viewW), sy = 20 + (i * 53) % (wy * 0.4);
+          ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = COLORS.white; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(sx + k * 120, sy + k * 50); ctx.lineTo(sx + k * 120 - 30, sy + k * 50 - 12); ctx.stroke();
+        }
+        ctx.restore();
+        // village lights along the far shore from 280 m (repeat every 60 m)
+        if (cx > 270) {
+          ctx.save(); ctx.fillStyle = COLORS.firefly;
+          const base = Math.floor((cx - 40) / 60) * 60;
+          for (let v = base; v < base + 140; v += 60) {
+            const x = farX(v + 30);
+            if (x < -80 || x > viewW + 80) continue;
+            for (let j = 0; j < 7; j++) {
+              const lx = x - 40 + j * 13 + ((v + j * 31) % 7), ly = wy - 44 - ((v + j * 17) % 14);
+              ctx.globalAlpha = Math.min(1, (cx - 270) / 30) * (0.6 + 0.4 * Math.sin(simTime * 2 + j + v));
+              ctx.fillRect(lx, ly, 3, 3);
+            }
+          }
+          ctx.restore();
+        }
+      }
+      // near scenery on the water line (same scale as the course)
+      function drawNightWater() {
+        const ntw = nightAmt();
+        if (ntw > 0) { ctx.save(); ctx.globalAlpha = 0.3 * ntw; ctx.fillStyle = COLORS.night; ctx.fillRect(0, viewH * 0.5 + shakeY, viewW, viewH); ctx.restore(); }
+      }
+      function drawNearScenery() {
+        if (SCENE_CAM() < 80) return;
+        const pxm = baseScalePx() * camZoom;
+        ctx.save();
+        // 100-150 m: reed beds along the water line
+        ctx.strokeStyle = PAL.reed || PAL.hills[2]; ctx.fillStyle = PAL.reed || PAL.hills[2]; ctx.lineCap = "round";
+        for (let wx = 102; wx < 150; wx += 6.5) {
+          const p = worldToScreen(wx, 0, SCRATCH_A);
+          if (p.x < -40 || p.x > viewW + 40) continue;
+          for (let k = 0; k < 5; k++) {
+            const bx = p.x + (k - 2) * pxm * 0.22, h = pxm * (0.9 + ((k * 7 + wx) % 3) * 0.25);
+            const sway = Math.sin(simTime * 1.3 + wx + k) * pxm * 0.08;
+            ctx.lineWidth = Math.max(1.2, pxm * 0.045);
+            ctx.beginPath(); ctx.moveTo(bx, p.y - 2); ctx.quadraticCurveTo(bx + sway * 0.5, p.y - h * 0.6, bx + sway, p.y - h); ctx.stroke();
+            if (k % 2 === 0) { ctx.beginPath(); ctx.ellipse(bx + sway, p.y - h, pxm * 0.05, pxm * 0.14, 0, 0, 6.28); ctx.fill(); }
+          }
+        }
+        // 150 m+: a ferry boat with a boatman, drifting behind the course line
+        const bp = worldToScreen(176 + Math.sin(simTime * 0.3) * 1.5, 0, SCRATCH_A);
+        if (bp.x > -80 && bp.x < viewW + 80) {
+          const u = pxm;
+          ctx.fillStyle = PAL.hills[2];
+          ctx.beginPath(); ctx.moveTo(bp.x - u * 1.6, bp.y - u * 0.5); ctx.quadraticCurveTo(bp.x, bp.y + u * 0.15, bp.x + u * 1.6, bp.y - u * 0.5); ctx.lineTo(bp.x + u * 1.2, bp.y - u * 0.25); ctx.lineTo(bp.x - u * 1.2, bp.y - u * 0.25); ctx.closePath(); ctx.fill();
+          ctx.fillRect(bp.x - u * 0.12, bp.y - u * 1.25, u * 0.24, u * 0.75);
+          ctx.beginPath(); ctx.arc(bp.x, bp.y - u * 1.4, u * 0.17, 0, 6.28); ctx.fill();
+          ctx.lineWidth = Math.max(1.5, u * 0.06); ctx.strokeStyle = PAL.hills[2];
+          ctx.beginPath(); ctx.moveTo(bp.x + u * 0.1, bp.y - u * 1.1); ctx.lineTo(bp.x + u * 1.1, bp.y + u * 0.4); ctx.stroke();
+        }
+        // 200 m+: fireflies over the water
+        const dk = duskAmt();
+        if (dk > 0) {
+          ctx.fillStyle = COLORS.firefly;
+          for (let i = 0; i < 16; i++) {
+            const fx = ((i * 71.3 + simTime * (8 + (i % 3) * 4)) % (viewW + 40)) - 20;
+            const fy = viewH * 0.5 - 18 - ((i * 37) % 90) + Math.sin(simTime * 2 + i) * 6;
+            const a = dk * (0.4 + 0.6 * Math.max(0, Math.sin(simTime * 3 + i * 1.7)));
+            ctx.globalAlpha = a * 0.35; ctx.beginPath(); ctx.arc(fx, fy, 6, 0, 6.28); ctx.fill();
+            ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(fx, fy, 2, 0, 6.28); ctx.fill();
+          }
+        }
+        ctx.restore();
       }
 
       function drawWindWisps() {
@@ -2180,6 +2725,10 @@
       }
 
       function drawGhostTrailsAndMarkers() {
+        if (gameState === STATE.FLYING && (slapFish() || activeFish())) return; // fish moment: only fish + stone
+        let nearestAheadGhost = null;
+        for (const g of course.ghosts) if (g.dist > stone.x && (!nearestAheadGhost || g.dist < nearestAheadGhost.dist)) nearestAheadGhost = g;
+        window.__passStackX = undefined; window.__passMinY = undefined;
         const waterScreenY = viewH * 0.5 + shakeY;
         const topHolder = getTopRecordHolder();
         let skipTagsLen = 0;
@@ -2220,7 +2769,7 @@
             for (let s = 0; s < g.skipXs.length; s++) {
               const sx = worldToScreen(g.skipXs[s], 0, SCRATCH_C).x;
               const midX = (prevX + sx) * 0.5;
-              const arcH = Math.max(8, (sx - prevX) * 0.22);
+              const arcH = Math.max(2, (sx - prevX) * 0.07);
               ctx.quadraticCurveTo(midX, waterScreenY - arcH, sx, waterScreenY);
               prevX = sx;
             }
@@ -2272,9 +2821,14 @@
             ctx.font = "900 12px ui-rounded, system-ui, sans-serif";
             const popLabel = `passed ${g.name}!`;
             const ptw = ctx.measureText(popLabel).width;
-            const py = waterScreenY - 52 - (1.65 - g.passPopTimer) * 14;
+            let py = waterScreenY - 52 - (1.65 - g.passPopTimer) * 14;
+            // stack pass notes so two never print on top of each other
+            const passX = Math.max(ptw / 2 + 10, Math.min(viewW - ptw / 2 - 10, endPos.x));
+            if (window.__passStackX !== undefined && Math.abs(passX - window.__passStackX) < ptw + 20) py = Math.min(py, window.__passStackY - 22);
+            window.__passStackX = passX; window.__passStackY = py;
+            window.__passMinY = Math.min(window.__passMinY ?? 1e9, py); window.__passAnyX = endPos.x;
             ctx.save();
-            ctx.translate(endPos.x, py);
+            ctx.translate(Math.max(ptw / 2 + 10, Math.min(viewW - ptw / 2 - 10, endPos.x)), py);
             ctx.scale(popScale, popScale);
             ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
             ctx.fillStyle = COLORS.white;
@@ -2286,15 +2840,18 @@
 
           // Name tag: 3-row non-overlapping placement (skip #1 tag if covered by #1 flag)
           const hideForFlag = isTopGhost && topHolder && topHolder.name === g.name;
-          if (!hideForFlag && !isPopping && endPos.x > -120 && endPos.x < viewW + 120) {
+          const flyingHide = gameState === STATE.FLYING && !(g.dist > stone.x && g.dist - stone.x < 18 && g === nearestAheadGhost);
+          if (!hideForFlag && !isPopping && !flyingHide && endPos.x > -120 && endPos.x < viewW + 120) {
             ctx.font = "800 11px ui-rounded, system-ui, sans-serif";
             const label = `${g.name}  ${g.dist.toFixed(0)} m`;
             const tw = ctx.measureText(label).width;
             let tagY = null;
+            // keep the whole tag on screen (it used to be cut off at the right edge)
+            const tagX = Math.max(tw / 2 + 8, Math.min(viewW - tw / 2 - 8, endPos.x));
             for (let row = 0; row < 3 && tagY === null; row++) {
               const ty = waterScreenY - 34 - row * 24;
-              const x0 = endPos.x - tw / 2 - 8;
-              const x1 = endPos.x + tw / 2 + 8;
+              const x0 = tagX - tw / 2 - 8;
+              const x1 = tagX + tw / 2 + 8;
               let overlaps = false;
               for (let k = 0; k < skipTagsLen; k++) {
                 const r = SKIP_TAGS_POOL[k];
@@ -2323,7 +2880,7 @@
               ctx.fillStyle = COLORS.white80;
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
-              ctx.fillText(label, endPos.x, tagY + 1);
+              ctx.fillText(label, tagX, tagY + 1);
             }
           }
           ctx.restore();
@@ -2496,8 +3053,227 @@
         }
       }
 
+      // Flexible fish: a spine of segments bent by a travelling sine wave
+      function drawFishBody(cx, cy, ang, len, wid, wave, bend, alpha, eyeTo, given) {
+        const N = 10;
+        const pts = given || [];
+        if (!given) for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const off = Math.sin(t * 5.2 - wave) * len * 0.10 * t + bend * t * t * len * 0.55;
+          const along = t * len;
+          pts.push({ x: cx + Math.cos(ang) * along - Math.sin(ang) * off, y: cy + Math.sin(ang) * along + Math.cos(ang) * off, t });
+        }
+        const L = [], R = [];
+        for (let i = 0; i < N; i++) {
+          const a = i < N - 1 ? Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x) : Math.atan2(pts[i].y - pts[i - 1].y, pts[i].x - pts[i - 1].x);
+          const tt = pts[i].t; const w = wid * (i === 0 ? 0.6 : Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + tt * 1.05)), 0.7) * (1 - tt * 0.35));
+          L.push({ x: pts[i].x - Math.sin(a) * w, y: pts[i].y + Math.cos(a) * w });
+          R.push({ x: pts[i].x + Math.sin(a) * w, y: pts[i].y - Math.cos(a) * w });
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // dorsal fin on the back (L side) around the middle
+        const dm = 4, dA = Math.atan2(pts[dm + 1].y - pts[dm].y, pts[dm + 1].x - pts[dm].x);
+        ctx.fillStyle = COLORS.fishBack;
+        ctx.beginPath(); ctx.moveTo(L[dm - 1].x, L[dm - 1].y);
+        ctx.lineTo(L[dm].x - Math.sin(dA) * wid * 0.9, L[dm].y + Math.cos(dA) * wid * 0.9);
+        ctx.lineTo(L[dm + 2].x, L[dm + 2].y); ctx.closePath(); ctx.fill();
+        // body: silver-blue back, light belly
+        ctx.fillStyle = COLORS.fishBody;
+        ctx.beginPath(); ctx.moveTo(L[0].x, L[0].y);
+        for (let i = 1; i < N; i++) ctx.lineTo(L[i].x, L[i].y);
+        for (let i = N - 1; i >= 0; i--) ctx.lineTo(R[i].x, R[i].y);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = COLORS.fishBelly;
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < N - 1; i++) ctx.lineTo((pts[i].x * 0.35 + R[i].x * 0.65), (pts[i].y * 0.35 + R[i].y * 0.65));
+        for (let i = N - 2; i >= 0; i--) ctx.lineTo(R[i].x, R[i].y);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = COLORS.fishBack; ctx.lineWidth = Math.max(2, wid * 0.22); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo((pts[1].x + L[1].x) / 2, (pts[1].y + L[1].y) / 2); for (let i = 2; i < N - 1; i++) ctx.lineTo((pts[i].x * 0.4 + L[i].x * 0.6), (pts[i].y * 0.4 + L[i].y * 0.6)); ctx.stroke();
+        ctx.fillStyle = COLORS.fishBody;
+        // tail fin
+        const tp = pts[N - 1], tq = pts[N - 2];
+        const ta = Math.atan2(tp.y - tq.y, tp.x - tq.x);
+        ctx.beginPath(); ctx.moveTo(tp.x, tp.y);
+        ctx.lineTo(tp.x + Math.cos(ta + 0.75) * wid * 1.7, tp.y + Math.sin(ta + 0.75) * wid * 1.7);
+        ctx.lineTo(tp.x + Math.cos(ta) * wid * 0.9, tp.y + Math.sin(ta) * wid * 0.9);
+        ctx.lineTo(tp.x + Math.cos(ta - 0.75) * wid * 1.7, tp.y + Math.sin(ta - 0.75) * wid * 1.7);
+        ctx.closePath(); ctx.fill();
+        // eye follows the stone
+        if (eyeTo && alpha > 0.5) {
+          const hx = pts[1].x, hy = pts[1].y;
+          ctx.fillStyle = COLORS.white; ctx.beginPath(); ctx.arc(hx, hy, wid * 0.26, 0, 6.28); ctx.fill();
+          const ea = Math.atan2(eyeTo.y - hy, eyeTo.x - hx);
+          ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(hx + Math.cos(ea) * wid * 0.1, hy + Math.sin(ea) * wid * 0.1, wid * 0.13, 0, 6.28); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawFishT(e, p, K) {
+        const len = 64 * K, wid = 20 * K;
+        const sp = worldToScreen(stone.x, stone.y, SCRATCH_C);
+        const eyeTo = { x: sp.x, y: sp.y };
+        if (e.state === "wait") {
+          drawFishBody(p.x - len * 0.5, p.y + 10, 0, len, wid * 0.8, simTime * 6, 0, 0.28, null);
+        } else if (e.state === "window") {
+          // head peeks out, body under water, tail wiggling: ready to strike
+          drawFishBody(p.x - len * 0.3, p.y + 2, Math.PI * 0.08, len, wid * 0.85, simTime * 9, 0.15, 0.9, eyeTo);
+        } else if (e.state === "slap" || e.state === "miss") {
+          const L = fishLen(e);
+          const pxm = baseScalePx() * camZoom;
+          const widPx = L * pxm * 0.17;
+          const toScreen = (w) => { const q = worldToScreen(w.x, w.y, SCRATCH_A); return { x: q.x, y: q.y, t: w.t }; };
+          if (e.state === "miss") {
+            // a short disappointed hop beside the path
+            const u = e.t / 0.9, k = Math.sin(Math.PI * Math.min(1, u));
+            const P = Math.PI, aTail = -P / 2 + P * easeIO(u);
+            const hx = e.mx, hy = -0.6 * L + 1.5 * L * k;
+            const N = 10, seg = L / (N - 1), pts = [{ x: hx, y: hy, t: 0 }];
+            for (let i = 1; i < N; i++) { const a = aTail + 0.35 * Math.sin(e.t * 12 - i * 0.6) * (i / N); pts.push({ x: pts[i - 1].x + Math.cos(a) * seg, y: pts[i - 1].y + Math.sin(a) * seg, t: i / (N - 1) }); }
+            drawFishBody(0, 0, 0, 0, widPx, 0, 0, u > 0.85 ? (1 - u) / 0.15 : 1, eyeTo, pts.map(toScreen));
+            return;
+          }
+          const u = e.t;
+          if (u > SLAP_END) return;
+          const H = slapHead(e, u, L);
+          // motion arc: two faded earlier poses while the tail whips
+          if (u > 0.40 && u < SLAP_IMPACT + 0.08) {
+            for (let g = 2; g >= 1; g--) {
+              const ug = u - g * 0.035, Hg = slapHead(e, ug, L);
+              drawFishBody(0, 0, 0, 0, widPx, 0, 0, 0.18 * g, null, fishSpineWorld(e, ug, e.ax + Hg.x, e.ay + Hg.y, L).map(toScreen));
+            }
+          }
+          const alpha = u > SLAP_END - 0.12 ? Math.max(0, (SLAP_END - u) / 0.12) : 1;
+          const spine = fishSpineWorld(e, u, e.ax + H.x, e.ay + H.y, L);
+          drawFishBody(0, 0, 0, 0, widPx, 0, 0, alpha, eyeTo, spine.map(toScreen));
+          // impact flash: droplet arc + "slap" burst at the stone
+          if (u >= SLAP_IMPACT && u < SLAP_IMPACT + 0.22) {
+            const k = (u - SLAP_IMPACT) / 0.22;
+            const c = worldToScreen(e.sx, e.sy, SCRATCH_B);
+            ctx.save();
+            ctx.globalAlpha = 1 - k;
+            ctx.strokeStyle = COLORS.white; ctx.lineWidth = 4 * (1 - k) + 1;
+            ctx.beginPath(); ctx.arc(c.x, c.y, 10 + k * widPx * 4, 0, 6.28); ctx.stroke();
+            ctx.fillStyle = COLORS.white75;
+            for (let d = 0; d < 10; d++) { const da = -2.9 + d * 0.32; const rr = widPx * (1.2 + k * 3.2); ctx.beginPath(); ctx.arc(c.x + Math.cos(da) * rr, c.y + Math.sin(da) * rr * 0.8, 3, 0, 6.28); ctx.fill(); }
+            ctx.restore();
+          }
+        }
+      }
+
       function drawCourseObjects() {
         const pxPerM = baseScalePx() * camZoom;
+
+        // Whole-lake objects
+        for (let i = 0; i < course.extras.length; i++) {
+          const e = course.extras[i];
+          const p = worldToScreen(e.x, waterYAt(e.x, simTime), SCRATCH_A);
+          if ((p.x < -80 || p.x > viewW + 80) && !(e.type === "fishT" && (e.state === "slap" || e.state === "miss"))) continue;
+          const u = pxPerM;
+          const K = Math.max(1.5, u / 13);
+          if (e.type === "fishT") { drawFishT(e, p, K); continue; }
+          ctx.save();
+          ctx.translate(p.x, p.y + 2);
+          if (e.type === "weed") {
+            if (e.act > 0) e.act = Math.max(0, e.act - 0.02);
+            ctx.strokeStyle = COLORS.frogGreen; ctx.lineCap = "round"; ctx.lineWidth = Math.max(1.5, u * 0.07);
+            for (let k = -4; k <= 4; k++) {
+              const bx = k * e.r * u / 4.5, h = u * (0.35 + ((k + 9) % 3) * 0.12) * (1 + e.act * 0.6);
+              const sw = Math.sin(simTime * 2 + k) * u * 0.08;
+              ctx.beginPath(); ctx.moveTo(bx, 2); ctx.quadraticCurveTo(bx + sw, -h * 0.5, bx + sw * 2, -h); ctx.stroke();
+            }
+            ctx.globalAlpha = 0.35; ctx.fillStyle = COLORS.frogGreen; ctx.beginPath(); ctx.ellipse(0, 3, e.r * u, u * 0.12, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+          } else if (e.type === "rock") {
+            ctx.fillStyle = COLORS.rockDark;
+            ctx.beginPath(); ctx.moveTo(-e.r * u, 2); ctx.quadraticCurveTo(-e.r * u * 0.6, -e.r * u * 0.9, 0, -e.r * u * 0.8);
+            ctx.quadraticCurveTo(e.r * u * 0.7, -e.r * u * 0.7, e.r * u, 2); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = COLORS.rockLight; ctx.beginPath(); ctx.ellipse(-e.r * u * 0.2, -e.r * u * 0.55, e.r * u * 0.3, e.r * u * 0.1, -0.3, 0, 6.28); ctx.fill();
+          } else if (e.type === "log") {
+            if (e.anim > 0) e.anim = Math.max(0, e.anim - 0.03);
+            ctx.translate(0, Math.sin(e.anim * 9) * 2);
+            ctx.fillStyle = COLORS.logBark;
+            const lr = Math.max(7, u * 0.5);
+            ctx.beginPath(); ctx.ellipse(0, -lr * 0.45, e.r * u, lr, 0, 0, 6.28); ctx.fill();
+            ctx.fillStyle = COLORS.logEnd; ctx.beginPath(); ctx.ellipse(e.r * u, -lr * 0.45, Math.max(3, lr * 0.4), lr, 0, 0, 6.28); ctx.fill();
+            ctx.strokeStyle = COLORS.logBarkLine; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-e.r * u * 0.7, -lr * 0.9); ctx.lineTo(e.r * u * 0.5, -lr * 0.9); ctx.stroke();
+          } else if (e.type === "frog") {
+            if (e.anim > 0) e.anim = Math.max(0, e.anim - 0.025);
+            ctx.fillStyle = COLORS.lilyPad;
+            ctx.beginPath(); ctx.ellipse(0, 0, e.r * u, e.r * u * 0.2, 0, 0.25, Math.PI * 2 - 0.15); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+            const hop = Math.sin(e.anim * Math.PI) * 26;
+            ctx.translate(0, -4 - hop); ctx.scale(K, K); ctx.translate(0, -4);
+            ctx.fillStyle = COLORS.frogGreen;
+            ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, 6.28); ctx.fill();
+            ctx.fillStyle = COLORS.white; ctx.beginPath(); ctx.arc(-4, -5, 2.6, 0, 6.28); ctx.arc(4, -5, 2.6, 0, 6.28); ctx.fill();
+            ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(-4, -5, 1.2, 0, 6.28); ctx.arc(4, -5, 1.2, 0, 6.28); ctx.fill();
+          } else if (e.type === "fish" || e.type === "tail") {
+            ctx.scale(K, K);
+            if (e.act > 0) e.act = Math.max(0, e.act - 0.022);
+            const lurk = Math.sin(simTime * 2 + e.phase);
+            if (e.act > 0) {
+              const t = 1 - e.act; // 0..1 over ~0.75 s, the punchy part in the first 0.4 s
+              ctx.fillStyle = COLORS.fishBody;
+              if (e.type === "fish") {
+                // leaps up nose-first and headbutts
+                const up = Math.sin(Math.min(1, t * 1.6) * Math.PI) * u * 1.6;
+                ctx.translate(0, -up); ctx.rotate(-1.2 + t * 1.6);
+                ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, 6.28); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-22, -8); ctx.lineTo(-22, 8); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(8, -2, 1.8, 0, 6.28); ctx.fill();
+              } else {
+                // tail fin swings up out of the water and slaps forward
+                ctx.rotate(-1.6 + Math.min(1, t * 2.4) * 2.4);
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -20); ctx.lineTo(0, -28); ctx.lineTo(6, -20); ctx.closePath(); ctx.fill();
+              }
+            } else if (!e.hit) {
+              // a shadow under the surface + a small fin hint
+              ctx.fillStyle = COLORS.fishShadow;
+              ctx.beginPath(); ctx.ellipse(lurk * 4, 6, 14, 4, 0, 0, 6.28); ctx.fill();
+              if (e.type === "tail" && lurk > 0.3) { ctx.fillStyle = COLORS.fishBody; ctx.beginPath(); ctx.moveTo(lurk * 4 - 3, 2); ctx.lineTo(lurk * 4, -7); ctx.lineTo(lurk * 4 + 3, 2); ctx.closePath(); ctx.fill(); }
+            }
+          } else if (e.type === "turtle") {
+            ctx.scale(K * 1.4, K * 1.4);
+            if (e.act > 0) e.act = Math.max(0, e.act - 0.03);
+            const sq = 1 - Math.sin(e.act * Math.PI) * 0.3;
+            ctx.scale(1 / sq, sq);
+            ctx.fillStyle = COLORS.turtleShell;
+            ctx.beginPath(); ctx.ellipse(0, -2, 15, 7, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = COLORS.turtleLine; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-3, -8); ctx.moveTo(6, -3); ctx.lineTo(3, -8); ctx.stroke();
+            ctx.fillStyle = COLORS.frogGreen;
+            const peek = e.act > 0 ? 4 : 0;
+            ctx.beginPath(); ctx.arc(17 + peek, -3, 4, 0, 6.28); ctx.fill();
+          } else if (e.type === "buoy") {
+            ctx.scale(K * 0.8, K * 0.8);
+            ctx.fillStyle = COLORS.buoyRed;
+            ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-4, -18); ctx.lineTo(4, -18); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = COLORS.white; ctx.fillRect(-5, -11, 10, 4);
+            ctx.font = "700 12px ui-rounded, system-ui, sans-serif"; ctx.textAlign = "center";
+            ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 3;
+            ctx.fillText(`${e.x} m`, 0, -24);
+          } else if (e.type === "birds") {
+            if (e.up > 0) e.up = Math.min(3, e.up + 0.02);
+            ctx.strokeStyle = COLORS.ink; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.6;
+            for (let b = 0; b < 5; b++) {
+              const bx = (b - 2) * 10 + e.up * 30 * (b % 2 ? 1 : 0.6);
+              const by = -6 - (b % 2) * 3 - e.up * 40 * (1 + b * 0.15);
+              const flap = e.up > 0 ? Math.sin(simTime * 18 + b) * 3 : 0;
+              ctx.beginPath(); ctx.moveTo(bx - 4, by - flap); ctx.lineTo(bx, by + 1); ctx.lineTo(bx + 4, by - flap); ctx.stroke();
+            }
+          }
+          ctx.restore();
+          const sub = { rock: e.r * u * 1.1, log: e.r * u * 1.05, turtle: 18 * K * 1.4, buoy: 7 * K * 0.8 }[e.type];
+          if (sub) {
+            ctx.save();
+            ctx.fillStyle = cachedWaterGrad || PAL.water[1];
+            ctx.globalAlpha = 0.82;
+            ctx.fillRect(p.x - sub - 2, p.y + 2, sub * 2 + 4, 40);
+            ctx.globalAlpha = 0.7; ctx.strokeStyle = COLORS.white75; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, sub + 4, 2.4, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
 
         // Lily Pads (Bounce Bonus)
         for (let i = 0; i < course.pads.length; i++) {
@@ -2510,14 +3286,14 @@
           const squash = 1 + Math.sin(pad.bounceAnim * Math.PI) * 0.25;
 
           ctx.save();
-          ctx.translate(p.x, p.y + 3);
+          ctx.translate(p.x, p.y + 1);
           ctx.scale(squash, 1 / squash);
 
           ctx.fillStyle = COLORS.lilyPad;
           ctx.strokeStyle = OUTLINE;
           ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.ellipse(0, 0, rPx, rPx * 0.34, 0, 0.25, Math.PI * 2 - 0.15);
+          ctx.ellipse(0, 0, rPx, rPx * 0.2, 0, 0.25, Math.PI * 2 - 0.15);
           ctx.lineTo(0, 0);
           ctx.closePath();
           ctx.fill();
@@ -2525,7 +3301,7 @@
 
           ctx.fillStyle = COLORS.petalPink;
           ctx.beginPath();
-          ctx.arc(-rPx * 0.25, -rPx * 0.16, Math.max(3, Math.min(6, rPx * 0.14)), 0, Math.PI * 2);
+          ctx.arc(-rPx * 0.25, -rPx * 0.08, Math.max(4, Math.min(8, rPx * 0.12)), 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
@@ -2547,7 +3323,7 @@
           const p = worldToScreen(duck.x, wy, SCRATCH_A);
           if (p.x < -60 || p.x > viewW + 60) continue;
 
-          const s = Math.max(0.55, pxPerM / 22);
+          const s = Math.max(1.1, pxPerM / 12);
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.scale(duck.dir * s, s);
@@ -2604,6 +3380,40 @@
           }
 
           ctx.restore();
+          // lower third of the duck sits in the water
+          if (duck.flip <= 0) {
+            const wyS = worldToScreen(duck.x, waterYAt(duck.x, simTime), SCRATCH_B).y;
+            ctx.save();
+            ctx.fillStyle = cachedWaterGrad || PAL.water[1];
+            ctx.globalAlpha = 0.82;
+            ctx.fillRect(p.x - 20 * s, wyS - 1, 40 * s, 30);
+            ctx.globalAlpha = 0.7; ctx.strokeStyle = COLORS.white75; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.ellipse(p.x, wyS - 1, 18 * s, 2.4, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // what's coming: one small marker at the right edge for the nearest object just off screen
+        if (gameState === STATE.FLYING) {
+          let best = null;
+          const consider = (x, color) => {
+            const sx = worldToScreen(x, 0, SCRATCH_B).x;
+            if (sx > viewW && x - stone.x < 45 && (!best || x < best.x)) best = { x, color };
+          };
+          for (const e of course.extras) { if (e.type === 'fishT' && e.state === 'wait') consider(e.x, COLORS.fishBody); if (e.r) consider(e.x, { rock: COLORS.rockDark, log: COLORS.logBark, frog: COLORS.frogGreen, fish: COLORS.fishBody, tail: COLORS.fishBody, turtle: COLORS.turtleShell }[e.type]); }
+          for (const pd of course.pads) consider(pd.x, COLORS.lilyPad);
+          for (const dk of course.ducks) consider(dk.x, COLORS.duckBody);
+          if (best && best.color) {
+            const wy = viewH * 0.5;
+            const pulse = 1 + Math.sin(simTime * 10) * 0.08;
+            ctx.save();
+            ctx.globalAlpha = 0.9;
+            ctx.fillStyle = best.color;
+            ctx.beginPath(); ctx.arc(viewW - 22, wy - 26, 9 * pulse, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = COLORS.white;
+            ctx.beginPath(); ctx.moveTo(viewW - 8, wy - 26); ctx.lineTo(viewW - 13, wy - 31); ctx.lineTo(viewW - 13, wy - 21); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
         }
       }
 
@@ -2666,6 +3476,7 @@
       }
 
       function drawStoneAndTrail() {
+        if (swipe.active && gameState === STATE.READY) return;
         const pxPerM = baseScalePx() * camZoom;
 
         // Motion Ribbon Trail (also visible during SETTLE when camera zooms out)
@@ -2724,11 +3535,10 @@
 
         ctx.save();
         ctx.translate(sp.x, sp.y + bob);
-        ctx.rotate(stone.rot);
+        ctx.rotate(Math.sin(stone.rot * 0.5) * 0.05);
 
         if (gameState === STATE.READY) {
           ctx.save();
-          ctx.rotate(-stone.rot);
           ctx.fillStyle = COLORS.shadowOval;
           ctx.beginPath();
           ctx.ellipse(0, 24 - bob, r * 0.9, r * 0.28, 0, 0, Math.PI * 2);
@@ -2740,104 +3550,86 @@
         ctx.strokeStyle = OUTLINE;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.ellipse(0, 0, r * 1.15, r * 0.56, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, r * 1.2, r * 0.36, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = stone.skips >= 8 ? COLORS.stoneGoldTop : COLORS.stoneTop;
         ctx.beginPath();
-        ctx.ellipse(-r * 0.15, -r * 0.16, r * 0.62, r * 0.18, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(Math.cos(stone.rot) * r * 0.45, -r * 0.1, r * 0.42, r * 0.11, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
       function drawSwipeFeedback() {
-        // Active Swipe Ribbon & Aim Guide Arrow from the stone
+        // Slingshot pull: rubber band, pulled stone, power ring, predicted path for the first hops
         if (swipe.active && gameState === STATE.READY) {
-          const dx = swipe.curX - swipe.startX;
-          const dy = swipe.curY - swipe.startY;
-          const dist = Math.hypot(dx, dy);
-
+          const sp = worldToScreen(stone.x, stone.y, SCRATCH_A);
+          let px = swipe.curX - swipe.startX;
+          let py = swipe.curY - swipe.startY;
+          const pd = Math.hypot(px, py);
+          if (pd > PULL_MAX) { px = px / pd * PULL_MAX; py = py / pd * PULL_MAX; }
+          const stoneX = sp.x + px;
+          const stoneY = sp.y + py;
+          const ldx = -px, ldy = -py;
+          const aimOk = ldx > 14 && pd > 18;
+          const aim = aimOk ? computeSwipeLaunch(ldx, ldy, 0) : null;
           ctx.save();
-          if (swipe.points.length > 1) {
-            ctx.strokeStyle = COLORS.goldSwipe;
-            ctx.lineWidth = 6;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.beginPath();
-            ctx.moveTo(swipe.points[0].x, swipe.points[0].y);
-            for (let i = 1; i < swipe.points.length; i++) {
-              ctx.lineTo(swipe.points[i].x, swipe.points[i].y);
+          // rubber band from two reed posts on the shore
+          const a1x = sp.x - 6, a1y = sp.y - 22, a2x = sp.x + 10, a2y = sp.y + 16;
+          ctx.strokeStyle = COLORS.white75;
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(a1x, a1y); ctx.lineTo(stoneX, stoneY); ctx.lineTo(a2x, a2y);
+          ctx.stroke();
+          // predicted path: launch arc + the first 2 hops (dotted)
+          if (aim) {
+            const pxPerM = baseScalePx() * camZoom;
+            const v0 = LAUNCH_BASE + aim.power01 * LAUNCH_GAIN + Math.pow(aim.power01, 4) * LAUNCH_TOP;
+            let vx = Math.cos(aim.angleRad) * v0, vy = Math.sin(aim.angleRad) * v0;
+            let x = stone.x, y = stone.y;
+            const q = Math.max(0, Math.min(1, Math.pow(Math.max(0, 1 - Math.abs(aim.angleDeg - 12) / 13), 1.3)));
+            const steep = aim.angleDeg > 28 || aim.angleDeg < -3;
+            ctx.fillStyle = aim.label === "PERFECT" ? COLORS.perfect : COLORS.white75;
+            let hops = 0, n = 0;
+            while (hops <= 2 && n < 900) {
+              n++;
+              vy -= GRAVITY * (1 / 60); x += vx / 60; y += vy / 60;
+              if (n % 4 === 0) {
+                const q2 = worldToScreen(x, y, SCRATCH_B);
+                ctx.globalAlpha = Math.max(0.25, 1 - hops * 0.3);
+                ctx.beginPath(); ctx.arc(q2.x, q2.y, 2.6, 0, Math.PI * 2); ctx.fill();
+              }
+              if (y <= 0 && vy < 0) {
+                if (steep) break;
+                hops++;
+                vx *= Math.min(0.93, 0.80 + 0.12 * Math.pow(q, 1.5));
+                vy = Math.max(TAIL_MIN_VY, vx * (HOP_K + 0.05 * q));
+                y = 0.01;
+              }
             }
-            ctx.stroke();
+            ctx.globalAlpha = 1;
           }
-
-          // Aim guide arrow: LENGTH = power, ANGLE = release angle, COLOR = red/yellow/green
-          if (dx > 14 && dist > 18) {
-            const aim = computeSwipeLaunch(dx, dy, swipe.peakFlickSpeed);
-            const sp = worldToScreen(stone.x, stone.y, SCRATCH_A);
-            const screenAng = -aim.angleRad;
-            const len = 36 + aim.power01 * 116;
-            const tipX = sp.x + Math.cos(screenAng) * len;
-            const tipY = sp.y + Math.sin(screenAng) * len;
-
-            // Subtle horizontal reference line
-            ctx.strokeStyle = COLORS.deepBlue22;
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([4, 4]);
-            ctx.beginPath();
-            ctx.moveTo(sp.x, sp.y);
-            ctx.lineTo(sp.x + 85, sp.y);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Outer dark outline for contrast
-            ctx.strokeStyle = OUTLINE;
-            ctx.lineWidth = 8;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(sp.x, sp.y);
-            ctx.lineTo(tipX, tipY);
-            ctx.stroke();
-
-            // Colored inner arrow shaft
-            ctx.strokeStyle = aim.color;
-            ctx.lineWidth = 4.8;
-            ctx.beginPath();
-            ctx.moveTo(sp.x, sp.y);
-            ctx.lineTo(tipX, tipY);
-            ctx.stroke();
-
-            // Arrowhead
-            const headLen = 13;
-            ctx.fillStyle = aim.color;
-            ctx.strokeStyle = OUTLINE;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(tipX + Math.cos(screenAng) * 5, tipY + Math.sin(screenAng) * 5);
-            ctx.lineTo(
-              tipX - Math.cos(screenAng - 0.55) * headLen,
-              tipY - Math.sin(screenAng - 0.55) * headLen
-            );
-            ctx.lineTo(
-              tipX - Math.cos(screenAng + 0.55) * headLen,
-              tipY - Math.sin(screenAng + 0.55) * headLen
-            );
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Tiny text on the arrow: "too steep" / "too weak" / "nice" / "PERFECT"
-            const midX = (sp.x + tipX) * 0.5;
-            const midY = (sp.y + tipY) * 0.5 - 22;
-            ctx.font = "900 11px ui-rounded, system-ui, sans-serif";
-            const txt = `${Math.round(aim.angleDeg)}°  ${aim.label.toLowerCase()}`;
+          // power ring around the pulled stone
+          const pw = aim ? aim.power01 : 0;
+          ctx.strokeStyle = COLORS.white75;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(stoneX, stoneY, 24, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = aim && aim.label === "PERFECT" ? COLORS.perfect : COLORS.white;
+          ctx.beginPath(); ctx.arc(stoneX, stoneY, 24, -Math.PI / 2, -Math.PI / 2 + pw * Math.PI * 2); ctx.stroke();
+          // the stone itself
+          ctx.fillStyle = COLORS.stone;
+          ctx.beginPath(); ctx.ellipse(stoneX, stoneY, 13, 7, -0.15, 0, Math.PI * 2); ctx.fill();
+          // angle + word
+          if (aim) {
             ctx.font = "700 15px ui-rounded, system-ui, sans-serif";
             ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
             ctx.fillStyle = aim.label === "PERFECT" ? COLORS.perfect : COLORS.white;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(txt, midX, midY + 1);
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(`${Math.round(aim.angleDeg)}°  ${aim.label.toLowerCase()}`, Math.max(70, Math.min(viewW - 70, sp.x + 20)), sp.y - 46);
           }
           ctx.restore();
         }
@@ -2850,11 +3642,11 @@
           const ease = 1 - Math.pow(1 - moveT, 3);
           const alpha = loopT < 0.12 ? loopT / 0.12 : loopT > 0.78 ? Math.max(0, 1 - (loopT - 0.78) / 0.22) : 1;
 
-          const startFx = sp.x + 8;
-          const startFy = sp.y + 38;
-          const swipeLen = Math.min(165, viewW * 0.42);
-          const fx = startFx + ease * swipeLen;
-          const fy = startFy - Math.sin(ease * Math.PI) * 8;
+          const startFx = sp.x + 4;
+          const startFy = sp.y + 6;
+          const swipeLen = Math.min(110, viewW * 0.3);
+          const fx = startFx - ease * swipeLen;
+          const fy = startFy + ease * 26;
 
           ctx.save();
           ctx.globalAlpha = alpha;
@@ -2871,11 +3663,13 @@
             ctx.lineTo(fx, fy);
             ctx.stroke();
 
+            // arrow pointing the way the stone will fly (opposite of the pull)
             ctx.fillStyle = COLORS.goldTrail;
+            const ax = sp.x + 40, ay = sp.y - 8;
             ctx.beginPath();
-            ctx.moveTo(fx + 10, fy);
-            ctx.lineTo(fx - 4, fy - 7);
-            ctx.lineTo(fx - 4, fy + 7);
+            ctx.moveTo(ax + 12, ay - 2);
+            ctx.lineTo(ax - 2, ay - 9);
+            ctx.lineTo(ax - 2, ay + 5);
             ctx.closePath();
             ctx.fill();
           }
@@ -2914,6 +3708,75 @@
         }
       }
 
+      function drawBoostLines() {
+        const bt = stone.boostT || 0;
+        if (bt <= 0 || gameState !== STATE.FLYING) return;
+        const c = worldToScreen(stone.x, stone.y, SCRATCH_B);
+        ctx.save(); ctx.strokeStyle = COLORS.white; ctx.lineCap = "round";
+        for (let i = 0; i < 7; i++) {
+          const oy = (i - 3) * 7 + Math.sin(simTime * 40 + i) * 2;
+          const len = (40 + (i % 3) * 26) * Math.min(1, bt) * (1 + Math.min(1, stone.vx / 40));
+          ctx.globalAlpha = 0.65 * Math.min(1, bt);
+          ctx.lineWidth = i === 3 ? 3 : 2;
+          ctx.beginPath(); ctx.moveTo(c.x - 14, c.y + oy); ctx.lineTo(c.x - 14 - len, c.y + oy); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function drawTapDim() {
+        const f = gameState === STATE.FLYING ? (activeFish() || slapFish()) : null;
+        if (!f) return;
+        ctx.save(); ctx.fillStyle = COLORS.ink; ctx.globalAlpha = 0.24 * (f.state === "slap" ? Math.max(0, 1 - Math.max(0, f.t - 0.8) / 0.25) : Math.min(1, f.wt * 5));
+        ctx.fillRect(0, 0, viewW, viewH); ctx.restore();
+      }
+      function drawTapUI() {
+        let f = null;
+        for (const e of course.extras) if (e.type === "fishT" && (e.state === "window" || (e.resT !== undefined && e.resT < 1.6))) { f = e; break; }
+        if (!f || (gameState !== STATE.FLYING && gameState !== STATE.SINKING)) return;
+        const sfh = slapFish();
+        if (sfh && !sfh.hit) {
+          // mark the stone the tail is about to hit
+          const c = worldToScreen(stone.x, stone.y, SCRATCH_B);
+          ctx.save(); ctx.strokeStyle = COLORS.white; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.9;
+          ctx.beginPath(); ctx.arc(c.x, c.y, 15, 0, 6.28); ctx.stroke(); ctx.restore();
+        }
+        const live = f.state === "window";
+        const n = live ? gaugeNeedle(f.wt, f) : f.needle;
+        const W = Math.min(260, viewW * 0.66), Hh = 22, gx = viewW / 2 - W / 2, gy = viewH * 0.7;
+        const fade = live ? 1 : Math.max(0, 1 - Math.max(0, f.resT - 1.2) / 0.4);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = COLORS.gGray; ctx.beginPath(); ctx.roundRect(gx, gy, W, Hh, 11); ctx.fill();
+        ctx.fillStyle = COLORS.gYellow; ctx.fillRect(gx + W * (0.5 - G_YELLOW), gy, W * G_YELLOW * 2, Hh);
+        ctx.fillStyle = COLORS.gGreen; ctx.fillRect(gx + W * (0.5 - greenHalf(f)), gy, W * greenHalf(f) * 2, Hh);
+        ctx.strokeStyle = COLORS.white; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(gx, gy, W, Hh, 11); ctx.stroke();
+        // needle
+        const nx = gx + W * n;
+        ctx.fillStyle = COLORS.white; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(nx - 4, gy - 9, 8, Hh + 18, 4); ctx.fill(); ctx.stroke();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+        if (live) {
+          ctx.fillStyle = COLORS.white; ctx.font = "800 20px ui-rounded, system-ui, sans-serif";
+          ctx.fillText("Tap in the GREEN!", viewW / 2, gy - 26);
+          // first fish ever: a finger shows the tap as the needle enters green
+          if (!gaugeDemoDone) {
+            const press = Math.abs(n - 0.5) < greenHalf(f) ? 1 : 0;
+            ctx.shadowBlur = 0;
+            ctx.translate(viewW / 2 + 22, gy + Hh + 18 + (1 - press) * 12); ctx.rotate(-0.45);
+            ctx.fillStyle = COLORS.white; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(-8, -6, 16, 40, 8); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(-14, 18, 28, 30, 11); ctx.fill(); ctx.stroke();
+            if (press) { ctx.rotate(0.45); ctx.strokeStyle = COLORS.white; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -12, 12, 0, 6.28); ctx.stroke(); }
+          }
+        } else {
+          const col = f.grade === "PERFECT" ? COLORS.gGreen : f.grade === "GOOD" ? COLORS.gYellow : COLORS.white;
+          const pop = 1 + 0.25 * Math.max(0, 1 - f.resT / 0.15);
+          ctx.fillStyle = col; ctx.font = `900 ${Math.round((f.grade === "MISS" ? 26 : 34) * pop)}px ui-rounded, system-ui, sans-serif`;
+          ctx.fillText(f.grade === "MISS" ? "Miss" : f.gain ? `${f.grade} +${f.gain} m` : f.grade, viewW / 2, gy - 30);
+        }
+        ctx.restore();
+      }
+
       function drawSettleBanner() {
         if (gameState !== STATE.SETTLE) return;
         const txt = `${rollupDisplayDist.toFixed(1)} m · ${rollupTargetSkips} ${rollupTargetSkips === 1 ? "skip" : "skips"}`;
@@ -2931,10 +3794,51 @@
         ctx.restore();
       }
 
+      function drawSmallNotes() {
+        const dt = 1 / 60;
+        ctx.save();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+        ctx.fillStyle = COLORS.white;
+        // combo: small, right above the stone
+        const busyText = popups.length > 0 || course.extras.some((e) => e.type === "fishT" && (e.state === "window" || e.state === "slap" || (e.resT !== undefined && e.resT < 1.0)));
+        if (comboTag.t > 0 && busyText) comboTag.t = Math.max(0, comboTag.t - dt);
+        else if (comboTag.t > 0 && (gameState === STATE.FLYING || gameState === STATE.SINKING)) {
+          comboTag.t = Math.max(0, comboTag.t - dt);
+          const sp = worldToScreen(stone.x, Math.max(stone.y, 0.2), SCRATCH_B);
+          ctx.globalAlpha = Math.min(1, comboTag.t * 3);
+          ctx.font = "800 16px ui-rounded, system-ui, sans-serif";
+          ctx.fillText(comboTag.text, Math.max(40, Math.min(viewW - 40, sp.x)), sp.y - 26);
+        }
+        // ticker: one small line under the distance
+        if (ticker.t > 0) {
+          ticker.t = Math.max(0, ticker.t - dt);
+          ctx.globalAlpha = Math.min(1, ticker.t * 2);
+          ctx.font = "700 13px ui-rounded, system-ui, sans-serif";
+          ctx.fillText(ticker.text, viewW / 2, 224);
+        }
+        // first-meet tag beside the object
+        for (const tp of tips) {
+          if (tp.t <= 0) continue;
+          tp.t = Math.max(0, tp.t - dt);
+          const q = worldToScreen(tp.x, 0, SCRATCH_B);
+          ctx.globalAlpha = Math.min(1, tp.t * 2);
+          ctx.font = "700 13px ui-rounded, system-ui, sans-serif";
+          ctx.fillText(tp.text, Math.max(60, Math.min(viewW - 60, q.x)), q.y + 28);
+        }
+        ctx.restore();
+      }
+
       function drawPopups() {
+        let prevX = -9999, prevY = -9999;
         for (let i = 0; i < popups.length; i++) {
           const pop = popups[i];
           const p = worldToScreen(pop.x, pop.y, SCRATCH_A);
+          p.x = Math.max(120, Math.min(viewW - 120, p.x));
+          if (window.__passMinY !== undefined && p.y > window.__passMinY - 30) p.y = window.__passMinY - 30;
+          // if this popup would sit on top of the previous one, lift it above
+          if (Math.abs(p.x - prevX) < 150 && Math.abs(p.y - prevY) < 34) p.y = prevY - 36;
+          prevX = p.x; prevY = p.y;
           const prog = 1 - pop.life / pop.maxLife;
           const alpha = prog > 0.7 ? Math.max(0, 1 - (prog - 0.7) / 0.3) : 1;
           const bounce = prog < 0.18 ? 0.65 + (prog / 0.18) * 0.5 : prog < 0.32 ? 1.15 - ((prog - 0.18) / 0.14) * 0.15 : 1.0;
@@ -2979,12 +3883,18 @@
         drawWindWisps();
         drawGhostTrailsAndMarkers();
         drawWaterAndShore();
+        drawNearScenery();
+        drawTapDim();
         drawCourseObjects();
         drawRipplesAndParticles();
+        drawNightWater();
+        drawBoostLines();
         drawStoneAndTrail();
         drawSwipeFeedback();
         drawPopups();
+        drawSmallNotes();
         drawSettleBanner();
+        drawTapUI();
 
         ctx.restore();
       }
@@ -2993,19 +3903,45 @@
          8. MAIN 60FPS LOOP WITH FIXED-TIMESTEP ACCUMULATOR
          ========================================================= */
       let lastTs = performance.now();
+      const CAP_SLOW = location.search.includes('cap') ? 0.2 : location.search.includes('fast') ? 6 : 1; // DEV: slow everything for frame captures
       let accumulator = 0;
 
+      // reloading mid-round keeps the stones already thrown (no free retries)
+      if (!practice) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(ROUND_KEY) || "[]");
+          if (Array.isArray(saved) && saved.length > 0 && saved.length < 3) { roundThrows = saved; currentStoneIdx = saved.length; renderThrowChips(); }
+        } catch (_) {}
+      }
       updateStonesTray();
       resetStoneForAim();
 
+      if (location.search.includes("padlive")) window.__padLive = (vx) => {
+        const pad = course.pads.find((p) => p.x > 30);
+        for (const pd of course.pads) pd.hit = false;
+        launchStone(0.3, 0.1, 6);
+        stone.x = pad.x - 0.6; stone.y = 0.3; stone.vx = vx; stone.vy = -0.5;
+        camX = pad.x - 8; return pad.x;
+      };
       function tick(nowTs) {
-        const rawDt = Math.min(0.05, Math.max(0, (nowTs - lastTs) / 1000));
+        try { tickBody(nowTs); } catch (err) { console.error("tick error", err); timeScale = 1; if (stone.held) stone.held = null; }
+        requestAnimationFrame(tick);
+      }
+      function tickBody(nowTs) {
+        const rawDt = Math.min(0.05, Math.max(0, (nowTs - lastTs) / 1000)) * CAP_SLOW;
         lastTs = nowTs;
 
-        accumulator += rawDt * timeScale;
-        while (accumulator >= FIXED_DT) {
-          stepPhysics(FIXED_DT);
-          accumulator -= FIXED_DT;
+        fishClock(rawDt);
+        if (fishMomentActive()) {
+          // smooth bullet time: one small variable step per frame
+          stepPhysics(Math.max(1e-4, rawDt * timeScale));
+          accumulator = 0;
+        } else {
+          accumulator += rawDt * timeScale;
+          while (accumulator >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
         }
 
         if (gameState === STATE.FLYING) {
@@ -3016,13 +3952,12 @@
         }
 
         render();
-        requestAnimationFrame(tick);
       }
 
       requestAnimationFrame(tick);
     })();
   </script>
-<div id="ctlHint">Swipe sideways, low and fast, to skip</div>
-<script type="module">(()=>{const h=document.getElementById('ctlHint');const hide=()=>{h.style.opacity='0';};addEventListener('pointerdown',hide,{once:true});addEventListener('touchstart',hide,{once:true,passive:true});})();</script>
+<div id="ctlHint">Pull back &amp; release</div>
+<script>(()=>{const h=document.getElementById('ctlHint');const hide=()=>{h.style.opacity='0';};addEventListener('pointerdown',hide,{once:true});addEventListener('touchstart',hide,{once:true,passive:true});})();</script>
 </body>
 </html>

@@ -19,7 +19,7 @@ function Splash() {
         <span className="pill pill-soft">{d ? `${d.players} played today` : 'loading…'}</span>
       </div>
       <h1 className="splash-title">{GAME_TITLE}</h1>
-      <p className="splash-sub">Swipe to skip a stone across today's lake. Every player's stone stays on the water.</p>
+      <p className="splash-sub">Pull back, let go, skip across today's lake. Three stones a day, one ranked round.</p>
       {d && <div className="keeper">{['🌤 CALM', '🌬 WINDY', '🦆 DUCK PARTY'][d.lake.variant] ?? ''} lake{d.lake.by ? ` · set by u/${d.lake.by}` : ''}</div>}
       <div className="board">
         {d && d.top.length > 0 ? (
