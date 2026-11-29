@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "nopeek-daily",
+  "name": "skip-stones-game",
   "permissions": {
     "redis": true,
     "reddit": {
@@ -31,8 +31,8 @@
   "menu": {
     "items": [
       {
-        "label": "Post today's FLICK HOOPS court",
-        "description": "Create today's daily FLICK HOOPS post",
+        "label": "Post today's Skip Stones lake",
+        "description": "Create today's Skip Stones post",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-daily"

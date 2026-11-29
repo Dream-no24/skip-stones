@@ -1,10 +1,12 @@
 import { redis, reddit } from '@devvit/web/server';
 import {
   GAME_ID,
+  nextDateKey,
   prevDateKey,
   type GhostRun,
+  type Lake,
   type LeaderEntry,
-  type Shot,
+  type SkipData,
 } from '../../shared/api';
 
 const k = {
@@ -12,23 +14,26 @@ const k = {
   run: (d: string, u: string) => `g:${GAME_ID}:${d}:run:${u}`,
   champ: (d: string) => `g:${GAME_ID}:${d}:champ`,
   streak: (u: string) => `g:${GAME_ID}:streak:${u}`,
+  lake: (d: string) => `g:${GAME_ID}:${d}:lake`,
 };
 
-export const MAX_SHOTS = 300;
+export const MAX_DIST = 250; // meters; anything above is rejected as impossible
+export const MAX_SKIPS = 60;
 
-export function sanitizeShots(raw: unknown): Shot[] | null {
-  if (!Array.isArray(raw) || raw.length > MAX_SHOTS) return null;
-  const out: Shot[] = [];
-  for (const s of raw) {
-    if (s !== 'swish' && s !== 'make' && s !== 'miss') return null;
-    out.push(s);
+export function sanitizeRun(score: unknown, raw: unknown): { score: number; data: SkipData } | null {
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > MAX_DIST) return null;
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as { skips?: unknown; skipXs?: unknown };
+  if (typeof r.skips !== 'number' || !Number.isInteger(r.skips) || r.skips < 0 || r.skips > MAX_SKIPS) return null;
+  if (!Array.isArray(r.skipXs) || r.skipXs.length > MAX_SKIPS) return null;
+  const xs: number[] = [];
+  let prev = -1;
+  for (const v of r.skipXs) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < prev || v > score + 0.5) return null;
+    xs.push(Math.round(v * 10) / 10);
+    prev = v;
   }
-  return out;
-}
-
-// Score must be consistent with the shot log (swish = 2, make = 1).
-export function scoreFromShots(shots: Shot[]): number {
-  return shots.reduce((t, s) => t + (s === 'swish' ? 2 : s === 'make' ? 1 : 0), 0);
+  return { score: Math.round(score * 10) / 10, data: { skips: r.skips, skipXs: xs } };
 }
 
 export async function getBest(d: string, user: string): Promise<number> {
@@ -118,20 +123,19 @@ async function bumpStreak(user: string, d: string): Promise<number> {
   return count;
 }
 
-export async function submitRun(d: string, user: string, shots: Shot[]) {
-  const score = scoreFromShots(shots);
+export async function submitRun(d: string, user: string, score: number, data: SkipData) {
   const prev = await getBest(d, user);
   const isNewBest = score > prev || (await redis.zScore(k.lb(d), user)) === undefined;
   if (isNewBest) {
     await redis.zAdd(k.lb(d), { member: user, score });
-    await redis.set(k.run(d, user), JSON.stringify({ user, score, shots } satisfies GhostRun));
+    await redis.set(k.run(d, user), JSON.stringify({ user, score, data } satisfies GhostRun));
     await redis.expire(k.run(d, user), 60 * 60 * 24 * 14);
   }
   const streak = await bumpStreak(user, d);
   const best = Math.max(prev, score);
   const players = await getPlayers(d);
   const rank = (await getRank(d, user)) ?? players;
-  return { score, best, isNewBest, rank, players, beat: Math.max(0, players - rank), streak };
+  return { score, best, isNewBest, rank, players, beat: Math.max(0, players - rank), streak, isTop: rank === 1 };
 }
 
 // Called by the daily scheduler: freeze yesterday's champion (ghost + flair).
@@ -145,9 +149,32 @@ export async function finalizeDay(d: string, subredditName: string): Promise<voi
     await reddit.setUserFlair({
       subredditName,
       username: first.user,
-      text: `🏆 Court King · ${first.score}`,
+      text: `👑 Lake Keeper · ${first.score}m`,
     });
   } catch (e) {
     console.error('flair failed', e);
   }
+}
+
+// Today's #1 may choose tomorrow's lake variant (0 calm, 1 windy, 2 duck party).
+export async function pickLake(d: string, user: string, variant: number): Promise<boolean> {
+  if (![0, 1, 2].includes(variant)) return false;
+  const top = await getTop(d, 1);
+  if (!top[0] || top[0].user !== user) return false;
+  await redis.set(k.lake(nextDateKey(d)), JSON.stringify({ variant, by: user } satisfies Lake));
+  return true;
+}
+
+export async function getLake(d: string): Promise<Lake> {
+  const raw = await redis.get(k.lake(d));
+  if (raw) {
+    try {
+      return JSON.parse(raw) as Lake;
+    } catch {
+      /* ignore */
+    }
+  }
+  // no keeper picked: rotate by date
+  const n = Math.floor(Date.parse(d + 'T00:00:00Z') / 86400000);
+  return { variant: n % 3, by: null };
 }

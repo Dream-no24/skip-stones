@@ -1,6 +1,6 @@
 // Game-agnostic bridge between any daily-arcade game page and the Devvit server.
 // Swap the game by replacing game.html; keep this contract.
-import type { CommentResponse, InitResponse, SubmitRequest, SubmitResponse } from '../shared/api';
+import type { CommentResponse, InitResponse, PickLakeResponse, SubmitRequest, SubmitResponse } from '../shared/api';
 
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -17,6 +17,8 @@ const bridge = {
     json<SubmitResponse>('/api/submit', { method: 'POST', body: JSON.stringify(req) }),
   comment: async (text: string) =>
     (await json<CommentResponse>('/api/comment', { method: 'POST', body: JSON.stringify({ text }) })).ok,
+  pickLake: async (variant: number) =>
+    (await json<PickLakeResponse>('/api/pick-lake', { method: 'POST', body: JSON.stringify({ variant }) })).ok,
 };
 
 declare global {

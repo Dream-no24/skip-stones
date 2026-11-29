@@ -7,17 +7,20 @@ import {
   type CommentRequest,
   type CommentResponse,
   type InitResponse,
+  type PickLakeResponse,
   type SubmitResponse,
 } from '../../shared/api';
 import {
   getBest,
+  getLake,
+  pickLake,
   getPlayers,
   getRank,
   getStreak,
   getTop,
   getYesterdayChamp,
   pickGhosts,
-  sanitizeShots,
+  sanitizeRun,
   submitRun,
 } from '../core/arcade';
 
@@ -29,7 +32,7 @@ api.get('/init', async (c) => {
   try {
     const d = utcDateKey();
     const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
-    const [best, rank, players, top, ghosts, yesterdayChamp, streak] = await Promise.all([
+    const [best, rank, players, top, ghosts, yesterdayChamp, streak, lake] = await Promise.all([
       getBest(d, username),
       getRank(d, username),
       getPlayers(d),
@@ -37,6 +40,7 @@ api.get('/init', async (c) => {
       pickGhosts(d, username),
       getYesterdayChamp(d),
       getStreak(username, d),
+      getLake(d),
     ]);
     return c.json<InitResponse>({
       type: 'init',
@@ -51,6 +55,7 @@ api.get('/init', async (c) => {
       ghosts,
       yesterdayChamp,
       streak,
+      lake,
     });
   } catch (e) {
     console.error('init error', e);
@@ -62,10 +67,10 @@ api.post('/submit', async (c) => {
   try {
     const username = await reddit.getCurrentUsername();
     if (!username) return c.json(err('login required'), 401);
-    const body = await c.req.json<{ shots?: unknown }>();
-    const shots = sanitizeShots(body.shots);
-    if (!shots) return c.json(err('bad run'), 400);
-    const r = await submitRun(utcDateKey(), username, shots);
+    const body = await c.req.json<{ score?: unknown; data?: unknown }>();
+    const run = sanitizeRun(body.score, body.data);
+    if (!run) return c.json(err('bad run'), 400);
+    const r = await submitRun(utcDateKey(), username, run.score, run.data);
     return c.json<SubmitResponse>({ type: 'submit', ...r });
   } catch (e) {
     console.error('submit error', e);
@@ -85,5 +90,18 @@ api.post('/comment', async (c) => {
   } catch (e) {
     console.error('comment error', e);
     return c.json<CommentResponse>({ type: 'comment', ok: false, message: String(e) }, 500);
+  }
+});
+
+api.post('/pick-lake', async (c) => {
+  try {
+    const username = await reddit.getCurrentUsername();
+    if (!username) return c.json(err('login required'), 401);
+    const body = await c.req.json<{ variant?: unknown }>();
+    const ok = await pickLake(utcDateKey(), username, Number(body.variant));
+    return c.json<PickLakeResponse>({ type: 'pick', ok, message: ok ? undefined : 'only today\'s #1 can pick' });
+  } catch (e) {
+    console.error('pick error', e);
+    return c.json<PickLakeResponse>({ type: 'pick', ok: false }, 500);
   }
 });
