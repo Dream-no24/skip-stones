@@ -2,6 +2,10 @@
 
 Pull the stone back, let go, and skip it across today's lake. Everyone plays the same lake, and everyone's throws stay on the water.
 
+Demo video: https://www.youtube.com/watch?v=wKyOKwsdg3c
+
+Play it: https://www.reddit.com/r/SkipStonesGame/
+
 ## How to play
 1. Open today's post and tap **Throw**.
 2. Drag the stone back like a slingshot and release. Pull further for more power; a flat angle near 12° skips best, too steep and it goes *kerplunk*.
