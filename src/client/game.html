@@ -1880,7 +1880,20 @@
       const SLAP_IMPACT = 0.56, SLAP_END = 1.05; // real seconds
       let gaugeDemoDone = false;
       try { gaugeDemoDone = localStorage.getItem("skipstones_gaugedemo") === "1"; } catch (_) {}
-      function fishLen(f) { return 2.3 * (1 + 0.12 * Math.min(5, f.idx || 0)); }
+      function fishLen(f) { return 4.0 * (1 + 0.08 * Math.min(5, f.idx || 0)); }
+      // the same fish in every state: resting far ahead, then swimming toward the stone while the gauge runs
+      function fishPose(f) {
+        const L = fishLen(f);
+        if (f.state === "wait") return { cx: f.x - 0.3 * L, cy: -0.5 };
+        const t = f.wt || 0, cx0 = f.x - 0.3 * L;
+        const sx = typeof stone !== "undefined" ? stone.x : cx0;
+        return { cx: sx + Math.max(3.5, (cx0 - sx) * (1 - Math.min(1, t / 1.0))), cy: 0.1 + 0.05 * Math.sin(t * 6) };
+      }
+      function windowSpine(f, pose, tt) {
+        const L = fishLen(f), N = 10, seg = L / (N - 1), pts = [{ x: pose.cx, y: pose.cy, t: 0 }];
+        for (let i = 1; i < N; i++) { const a = 0.22 * Math.sin(tt * 9 - i * 0.6) * (i / N) - 0.05; pts.push({ x: pts[i - 1].x + Math.cos(a) * seg, y: pts[i - 1].y + Math.sin(a) * seg, t: i / (N - 1) }); }
+        return pts;
+      }
       function judgeFish(f) {
         // judge on the needle the player saw when the finger landed (pointerdown, minus touch lag); freeze it there
         const n = gaugeNeedle(Math.max(0, f.wt - (window.__noLag ? 0 : TOUCH_LAG)), f), d = Math.abs(n - 0.5);
@@ -1889,6 +1902,7 @@
         if (!gaugeDemoDone) { gaugeDemoDone = true; try { localStorage.setItem("skipstones_gaugedemo", "1"); } catch (_) {} }
         if (f.grade === "MISS") { missFish(f); return; }
         // hold the stone in the air; the fish rises behind it and whips its tail into it
+        { const ps = fishPose(f); f.cx0 = ps.cx; f.cy0 = ps.cy; }
         f.state = "slap"; f.t = 0; f.hit = false;
         f.sx = stone.x; f.sy = Math.max(stone.y, 0.55);
         stone.held = { x: f.sx, y: f.sy, vx: Math.max(stone.vx, 6) };
@@ -1899,7 +1913,8 @@
         spawnRipple(f.ax, 0, 1.8);
       }
       function missFish(f) {
-        f.state = "miss"; f.t = 0; f.mx = stone.x + 2.2; timeScale = 1;
+        { const ps = fishPose(f); f.mx = ps.cx; }
+        f.state = "miss"; f.t = 0; timeScale = 1;
         spawnRipple(f.mx, 0, 1.2);
       }
       function fishSlapImpact(f) {
@@ -1952,7 +1967,7 @@
       // tail direction angle (world, head -> tail) and body curl over time
       function slapA(u) {
         const P = Math.PI;
-        if (u < 0.18) return -P / 2;
+        if (u < 0.18) return -P / 2 * easeOut(u / 0.18);
         if (u < 0.38) return -P / 2 - 0.45 * P * easeIO((u - 0.18) / 0.20);           // cock the tail back
         if (u < SLAP_IMPACT) { const q = (u - 0.38) / (SLAP_IMPACT - 0.38); return -0.95 * P - (1.05 * P + 0.5) * q * q; } // whip, accelerating
         return -2 * P - 0.5 - 0.7 * easeOut((u - SLAP_IMPACT) / 0.45);                  // follow through
@@ -1964,7 +1979,10 @@
         return -0.5 * (1 - easeOut((u - SLAP_IMPACT) / 0.45));
       }
       function slapHead(f, u, L) {
-        if (u < 0.2) { const k = easeOut(u / 0.2); return { x: -0.25 * L + 0.15 * L * k, y: -1.7 * L + 1.95 * L * k }; }
+        if (u < 0.2) {
+          const k = easeOut(u / 0.2), x1 = -0.1 * L, y1 = 0.25 * L, x0 = (f.cx0 - f.ax), y0 = (f.cy0 - f.ay);
+          return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * 0.5 * L }; // dips under the stone's path on the way
+        }
         if (u < SLAP_IMPACT) { const k = easeIO((u - 0.2) / (SLAP_IMPACT - 0.2)); return { x: -0.1 * L + 0.1 * L * k, y: 0.25 * L - 0.25 * L * k }; }
         const k = (u - SLAP_IMPACT) / (SLAP_END - SLAP_IMPACT);
         return { x: 0.5 * L * k, y: 0.6 * L * k - 2.4 * L * k * k };
@@ -3115,11 +3133,10 @@
         const len = 64 * K, wid = 20 * K;
         const sp = worldToScreen(stone.x, stone.y, SCRATCH_C);
         const eyeTo = { x: sp.x, y: sp.y };
-        if (e.state === "wait") {
-          drawFishBody(p.x - len * 0.5, p.y + 10, 0, len, wid * 0.8, simTime * 6, 0, 0.28, null);
-        } else if (e.state === "window") {
-          // head peeks out, body under water, tail wiggling: ready to strike
-          drawFishBody(p.x - len * 0.3, p.y + 2, Math.PI * 0.08, len, wid * 0.85, simTime * 9, 0.15, 0.9, eyeTo);
+        if (e.state === "wait" || e.state === "window") {
+          const Lw = fishLen(e), pxw = baseScalePx() * camZoom, ps = fishPose(e);
+          const toS = (w) => { const q = worldToScreen(w.x, w.y, SCRATCH_A); return { x: q.x, y: q.y, t: w.t }; };
+          drawFishBody(0, 0, 0, 0, Lw * pxw * 0.17, 0, 0, e.state === "wait" ? 0.28 : 1, e.state === "window" ? eyeTo : null, windowSpine(e, ps, e.state === "wait" ? simTime * 0.7 : (e.wt || 0)).map(toS));
         } else if (e.state === "slap" || e.state === "miss") {
           const L = fishLen(e);
           const pxm = baseScalePx() * camZoom;
@@ -3170,7 +3187,7 @@
         for (let i = 0; i < course.extras.length; i++) {
           const e = course.extras[i];
           const p = worldToScreen(e.x, waterYAt(e.x, simTime), SCRATCH_A);
-          if ((p.x < -80 || p.x > viewW + 80) && !(e.type === "fishT" && (e.state === "slap" || e.state === "miss"))) continue;
+          if ((p.x < -80 || p.x > viewW + 80) && !(e.type === "fishT" && (e.state === "slap" || e.state === "miss" || e.state === "window"))) continue;
           const u = pxPerM;
           const K = Math.max(1.5, u / 13);
           if (e.type === "fishT") { drawFishT(e, p, K); continue; }
