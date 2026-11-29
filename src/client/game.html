@@ -3,709 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Skip Stones · Daily Lake</title>
+  <title>Skip Stones</title>
+  <meta name="description" content="Skip a stone across today’s lake. A daily game for Reddit.">
   <style>
+    /* Hallmark · checked: 2026-11-29 · genre: playful (inferred) · surface: canvas game, not a web page */
+    /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: H, the HUD meta lines compete with the big distance; kept them small and soft */
+    /* Skip Stones — visual tokens. Direction: Alto's Odyssey / Desert Golfing (world first, almost no chrome). */
     :root {
-      --ink: #173042;
-      --ink-soft: #436478;
-      --cream: #FFF9EE;
-      --sand: #F4DFBF;
-      --mint: #5CC89D;
-      --mint-deep: #2F9B72;
-      --amber: #FFB830;
-      --coral: #FF6B57;
-      --sky: #D8F0F8;
-      --water: #2E8CA6;
-      --card-shadow: 0 8px 0 rgba(23, 48, 66, 0.16), 0 18px 36px rgba(23, 48, 66, 0.22);
-      --pill-shadow: 0 4px 0 rgba(23, 48, 66, 0.14);
+      --pip: rgba(255, 255, 255, 0.92);
+      --pip-shadow: rgba(20, 24, 36, 0.3);
+      --glyph-shadow: rgba(20, 24, 36, 0.35);
+      --note: rgba(255, 255, 255, 0.6);
+      --swatch-edge: rgba(20, 24, 36, 0.08);
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+      --ink: #2A2F3A;
+      --ink-soft: #5E6675;
+      --ink-faint: #8C93A0;
+      --paper: #FBF6EE;
+      --paper-tint: #F2E9DB;
+      --on-world: #FFFBF5;
+      --on-world-soft: rgba(255, 255, 255, 0.78);
+      --accent: #C24A30;
+      --accent-press: #A93F28;
+      --scrim: rgba(28, 30, 40, 0.42);
+      --shadow: 0 18px 48px rgba(20, 24, 36, 0.28);
+      --text-shadow: 0 1px 2px rgba(20, 24, 36, 0.35), 0 0 12px rgba(20, 24, 36, 0.18);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+      --calm-a: #F6D9B8; --calm-b: #E9B7B0; --calm-c: #6E8FA6;
+      --windy-a: #CFE0DF; --windy-b: #9FBFC2; --windy-c: #4F7C86;
+      --duck-a: #FBE7B5; --duck-b: #F3C58A; --duck-c: #3F7F8C;
+      --c-calm-sky-a: #F6D9B8; --c-calm-sky-b: #E9B7B0; --c-calm-sky-c: #B9B3D6;
+      --c-calm-sun: #FFF1D6; --c-calm-hill-a: #C9B6CF; --c-calm-hill-b: #9C8FB4; --c-calm-hill-c: #6F6A93;
+      --c-calm-water-a: #8FA3C2; --c-calm-water-b: #5E7898; --c-calm-water-c: #3A4F6E; --c-calm-water-d: #24324A;
+      --c-calm-shore: #4A4560; --c-calm-shore-top: #5C5675; --c-calm-reed: #3A3550;
+      --c-windy-sky-a: #DCE7E4; --c-windy-sky-b: #B5CBCB; --c-windy-sky-c: #93AEB2;
+      --c-windy-sun: #F4F7F2; --c-windy-hill-a: #9DB5B3; --c-windy-hill-b: #748F90; --c-windy-hill-c: #4F6A6E;
+      --c-windy-water-a: #7E9DA3; --c-windy-water-b: #58787F; --c-windy-water-c: #3B5960; --c-windy-water-d: #26404A;
+      --c-windy-shore: #34464A; --c-windy-shore-top: #44575B; --c-windy-reed: #2A3A3E;
+      --c-duck-sky-a: #FBE7B5; --c-duck-sky-b: #F3C58A; --c-duck-sky-c: #E7A774;
+      --c-duck-sun: #FFF4D2; --c-duck-hill-a: #D9A57C; --c-duck-hill-b: #B07A5E; --c-duck-hill-c: #7E5A4E;
+      --c-duck-water-a: #5E9AA0; --c-duck-water-b: #3F7F8C; --c-duck-water-c: #2C6070; --c-duck-water-d: #1D4352;
+      --c-duck-shore: #5A4038; --c-duck-shore-top: #6E5046; --c-duck-reed: #4A332D;
+      --c-outline: rgba(20, 24, 36, 0.18); --c-white: #FFFFFF; --c-water-white: rgba(255, 255, 255, 0.85);
+      --c-splash-foam: #E6FAFF; --c-splash-blue: #8ADAF0; --c-plume-foam: #F2FDFF; --c-plume-blue: #7AD3EC;
+      --c-pad-green: #A9C4A3; --c-petal-pink: #F1C9C2; --c-feather-cream: #FFFDF5; --c-feather-gold: #FFE073;
+      --c-bubble: rgba(230, 250, 255, 0.85); --c-gold: #FFD23F; --c-coral: #FF6B57; --c-mint: #67E2A7;
+      --c-gold-spark: #FFD84D; --c-gold-spark-light: #FFF6B8; --c-ripple: rgba(240, 252, 255, 0.9);
+      --c-deep-blue: #173042; --c-popup-cream: #FFF9EE; --c-radar-pad: #4BD18B; --c-white-45: rgba(255, 255, 255, 0.45);
+      --c-accent-legacy: #D9573C; --c-lily-ripple: rgba(110, 232, 160, 0.95); --c-lily-green: #6EE39C;
+      --c-gold-orange: #FFB830; --c-mint-light: #B6F4D6; --c-mint-pale: #DDF7EC;
+      --c-ripple-strong: rgba(240, 252, 255, 0.95); --c-ripple-blue: rgba(210, 245, 255, 0.85);
+      --c-ripple-pale: rgba(180, 238, 255, 0.75); --c-cloud: rgba(255, 255, 255, 0.32);
+      --c-wind-white: rgba(255, 255, 255, 0.65); --c-ghost-gold-ring: rgba(255, 214, 102, 0.55);
+      --c-ghost-blue-ring: rgba(235, 250, 255, 0.32); --c-gold-trail: rgba(255, 184, 48, 0.95);
+      --c-ghost-trail-hsla: 45%, 40%, 0.16; --c-gold-glow: rgba(255, 200, 60, 0.8);
+      --c-gold-skip-dot: rgba(255, 224, 110, 0.9); --c-gold-ripple: rgba(255, 215, 90, 0.75);
+      --c-ghost-ripple-hsla: 60%, 88%, 0.5; --c-ghost-stone-hsla: 45%, 62%, 0.75;
+      --c-deep-blue-55: rgba(23, 48, 66, 0.55); --c-ink-shadow: rgba(20, 24, 36, 0.4);
+      --c-deep-blue-25: rgba(23, 48, 66, 0.25); --c-white-80: rgba(255, 255, 255, 0.8);
+      --c-saved-best: #5CC89D; --c-gold-highlight: #FFE3A3; --c-white-55: rgba(255, 255, 255, 0.55);
+      --c-white-35: rgba(255, 255, 255, 0.35); --c-lily-pad: #7E9F7A;
+      --c-ink: #2A2F3A; --c-duck-body: #FFD644; --c-duck-wing: #F5B82E; --c-duck-beak: #FF7A3D;
+      --c-splash-white: #E8FBFF; --c-splash-stroke: #79D3EC; --c-gold-particle-rgb: 255, 210, 60;
+      --c-cream-particle-rgb: 255, 250, 235; --c-gold-ring: rgba(255, 230, 120, 0.85);
+      --c-ripple-ring: rgba(240, 252, 255, 0.85); --c-shadow-oval: rgba(23, 48, 66, 0.16);
+      --c-stone-gold: #C99A2E; --c-stone: #6C7A8C; --c-stone-gold-top: #FFE27A; --c-stone-top: #9BA9BA;
+      --c-gold-swipe: rgba(255, 184, 48, 0.45); --c-deep-blue-22: rgba(23, 48, 66, 0.22);
+      --c-perfect: #FFD9CC; --c-finger-fade: rgba(255, 249, 238, 0); --c-gold-trail-rgb: 255, 184, 48;
+      --c-gold-trail-glow: rgba(255, 184, 48, 0.92);
+      --c-white-75: rgba(255, 255, 255, 0.75); --c-ink-shadow-soft: rgba(20, 24, 36, 0.35);
+      --c-hint-background: rgba(43,33,41,.92); --c-hint-white: #FFFBF5; --c-black-shadow: rgba(0,0,0,.25);
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; overflow-x: clip; background: var(--ink); font-family: var(--font); color: var(--on-world); touch-action: none; user-select: none; -webkit-user-select: none; }
+    #app { position: fixed; inset: 0; }
+    canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    .hud { position: absolute; top: 0; left: 0; right: 0; padding: var(--s4) var(--s4) 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; color: var(--on-world); text-shadow: var(--text-shadow); }
+    .hud-meta { display: flex; flex-direction: column; gap: var(--s1); }
+    .game-name { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .lake-line { font-size: 13px; font-weight: 600; color: var(--on-world-soft); }
+    .stones-tray { display: flex; gap: var(--s1); margin-top: var(--s1); }
+    .stone-pip { width: 16px; height: 8px; border-radius: 50%; background: var(--pip); box-shadow: 0 1px 2px var(--pip-shadow); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+    .stone-pip.used { opacity: 0.25; transform: scale(0.85); }
+    .stone-pip.active { background: var(--on-world); }
+    .icon-btn { pointer-events: auto; width: 44px; height: 44px; margin: -6px -6px 0 0; display: grid; place-items: center; border: none; border-radius: 22px; background: transparent; color: var(--on-world); cursor: pointer; filter: drop-shadow(0 1px 2px var(--glyph-shadow)); transition: transform 0.15s var(--ease); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
-      background: #BCE3EE;
-      font-family: "SF Pro Rounded", "Avenir Next", "Nunito", ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--ink);
-    }
+    .score { position: absolute; top: 120px; left: 0; right: 0; text-align: center; pointer-events: none; color: var(--on-world); text-shadow: var(--text-shadow); }
+    .live-dist { font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .live-skips { margin-top: var(--s1); font-size: 15px; font-weight: 700; color: var(--on-world-soft); font-variant-numeric: tabular-nums; }
+    .wind-line { font-size: 13px; font-weight: 600; color: var(--on-world-soft); }
 
-    #app {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      max-width: 100vw;
-      max-height: 100dvh;
-      overflow: hidden;
-      touch-action: none;
-    }
+    .seed-hidden, .course-bar, .throw-chips { display: none !important; }
+    .proto-badge { position: absolute; right: var(--s3); bottom: var(--s3); font-size: 11px; font-weight: 600; color: var(--note); pointer-events: none; }
 
-    canvas#game {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: grab;
-    }
-    canvas#game:active {
-      cursor: grabbing;
-    }
-
-    /* Top HUD */
-    .hud-top {
-      position: absolute;
-      top: max(12px, env(safe-area-inset-top));
-      left: 14px;
-      right: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .hud-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .title-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 249, 238, 0.94);
-      border: 2.5px solid var(--ink);
-      border-radius: 18px;
-      padding: 7px 13px;
-      box-shadow: var(--pill-shadow);
-    }
-
-    .title-badge {
-      background: var(--amber);
-      color: var(--ink);
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      padding: 3px 8px;
-      border-radius: 10px;
-      border: 2px solid var(--ink);
-    }
-
-    .title-text-group {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.08;
-    }
-
-    .title-main {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-
-    .title-seed {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      letter-spacing: 0.02em;
-    }
-
-    .hud-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      border: 2.5px solid var(--ink);
-      background: rgba(255, 249, 238, 0.94);
-      box-shadow: var(--pill-shadow);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      padding: 0;
-      color: var(--ink);
-      transition: transform 0.1s ease;
-    }
-    .icon-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 rgba(23, 48, 66, 0.14);
-    }
-
-    /* Stones + Live Stats Strip */
-    .stats-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .stones-tray {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(255, 249, 238, 0.9);
-      border: 2.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 6px 11px;
-      box-shadow: var(--pill-shadow);
-    }
-
-    .stone-pip {
-      width: 24px;
-      height: 16px;
-      border-radius: 50% 50% 45% 45%;
-      border: 2.2px solid var(--ink);
-      background: #7A8699;
-      position: relative;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, background 0.2s ease;
-    }
-    .stone-pip::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 5px;
-      width: 8px;
-      height: 3px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.45);
-    }
-    .stone-pip.active {
-      background: var(--amber);
-      transform: scale(1.16) translateY(-1px);
-    }
-    .stone-pip.used {
-      background: #CBD5DF;
-      opacity: 0.45;
-      transform: scale(0.85);
-    }
-
-    .live-score-pill {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 8px;
-      background: rgba(255, 249, 238, 0.92);
-      border: 2.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 5px 13px;
-      box-shadow: var(--pill-shadow);
-    }
-    .live-dist {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-    .live-skips {
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--mint-deep);
-      background: #DDF7EC;
-      padding: 2px 7px;
-      border-radius: 99px;
-      border: 1.5px solid var(--mint-deep);
-    }
-
-    /* Wind & Course Mini-Bar */
-    .course-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 249, 238, 0.86);
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      padding: 5px 10px;
-      box-shadow: 0 3px 0 rgba(23, 48, 66, 0.1);
-    }
-    .keeper-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .lake-keeper-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 249, 238, 0.9);
-      border: 2px solid var(--ink);
-      border-radius: 99px;
-      padding: 3px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--ink);
-      box-shadow: 0 2px 0 rgba(23, 48, 66, 0.1);
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .lake-variant-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #DDF3FA;
-      border: 2px solid var(--ink);
-      border-radius: 99px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--ink);
-      white-space: nowrap;
-      box-shadow: 0 2px 0 rgba(23, 48, 66, 0.1);
-    }
-    .wind-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--ink);
-      white-space: nowrap;
-      padding-right: 6px;
-      border-right: 2px solid rgba(23, 48, 66, 0.15);
-    }
-    .radar-track {
-      position: relative;
-      flex: 1;
-      height: 12px;
-      background: #CBE9F2;
-      border-radius: 99px;
-      border: 1.5px solid var(--ink);
-      overflow: visible;
-    }
-    .radar-dot {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-    }
-
-    /* Corner Prototype Badge */
-    .proto-badge {
-      position: absolute;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      right: 12px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: rgba(255, 249, 238, 0.85);
-      background: rgba(23, 48, 66, 0.45);
-      padding: 3px 8px;
-      border-radius: 99px;
-      pointer-events: none;
-      z-index: 8;
-    }
-
-    /* Throw History Chips (bottom left) */
-    .throw-chips {
-      position: absolute;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      left: 12px;
-      display: flex;
-      gap: 6px;
-      pointer-events: none;
-      z-index: 8;
-    }
-    .throw-chip {
-      background: rgba(255, 249, 238, 0.92);
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 4px 9px;
-      font-size: 13px;
-      font-weight: 900;
-      box-shadow: 0 3px 0 rgba(23, 48, 66, 0.14);
-      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .throw-chip.best {
-      background: #FFF0B8;
-      border-color: var(--ink);
-    }
-
-    /* Result Card Modal */
-    .result-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(20, 48, 68, 0.42);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 30;
-    }
-    .result-backdrop.visible {
-      display: flex;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .result-card {
-      width: 100%;
-      max-width: 356px;
-      max-height: 92dvh;
-      overflow-y: auto;
-      background: var(--cream);
-      border: 3.5px solid var(--ink);
-      border-radius: 28px;
-      padding: 16px 16px 15px;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      animation: cardPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .result-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .result-kicker {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-    .rank-badge {
-      background: var(--amber);
-      border: 2.5px solid var(--ink);
-      border-radius: 99px;
-      padding: 4px 12px;
-      font-size: 15px;
-      font-weight: 900;
-      box-shadow: 0 3px 0 rgba(23, 48, 66, 0.14);
-    }
-    .rank-badge.top1 {
-      background: #67E2A7;
-    }
-
-    .hero-score-box {
-      background: #E8F6FA;
-      border: 2.5px solid var(--ink);
-      border-radius: 20px;
-      padding: 14px 12px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .hero-distance {
-      font-size: 46px;
-      line-height: 1;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-    }
-    .hero-sub {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--water);
-    }
-    .hero-stone-num {
-      margin-top: 2px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--ink-soft);
-    }
-
-    .attempts-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .attempt-cell {
-      background: #FFFFFF;
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      padding: 7px 6px;
-      text-align: center;
-    }
-    .attempt-cell.best {
-      background: #FFF2C2;
-    }
-    .attempt-lbl {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--ink-soft);
-    }
-    .attempt-val {
-      font-size: 16px;
-      font-weight: 900;
-    }
-    .attempt-skips {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--mint-deep);
-    }
-
-    .mini-board {
-      background: #FFFFFF;
-      border: 2px solid var(--ink);
-      border-radius: 16px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .board-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 800;
-      padding: 3px 6px;
-      border-radius: 8px;
-    }
-    .board-row.me {
-      background: #DFF7EC;
-      color: var(--ink);
-      font-weight: 900;
-    }
-    .board-divider {
-      border-top: 1.5px dashed rgba(23, 48, 66, 0.22);
-      margin: 2px 0;
-    }
-
-    .lake-picker {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      background: #FFF2C2;
-      border: 2.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 9px 10px;
-    }
-    .lake-picker.visible {
-      display: flex;
-    }
-    .lake-picker-title {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--ink);
-      text-align: center;
-    }
-    .lake-picker-btns {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .lake-opt {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      background: #FFFFFF;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 6px 4px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--ink);
-      cursor: pointer;
-      box-shadow: 0 2px 0 var(--ink);
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-    .lake-opt:active {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
-    .lake-opt.selected {
-      background: #67E2A7;
-    }
-    .lake-opt-ico {
-      font-size: 16px;
-      line-height: 1.1;
-    }
-    .lake-opt-sub {
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--ink-soft);
-    }
-
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 2px;
-    }
-    .btn {
-      border: 3px solid var(--ink);
-      border-radius: 18px;
-      padding: 13px 10px;
-      font-family: inherit;
-      font-size: 17px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 0 var(--ink);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--ink);
-    }
-    .btn-play {
-      background: var(--mint);
-      color: var(--ink);
-    }
-    .btn-share {
-      background: var(--amber);
-      color: var(--ink);
-    }
-
-    /* Toast */
-    .toast {
-      position: absolute;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--ink);
-      color: var(--cream);
-      font-size: 15px;
-      font-weight: 800;
-      padding: 10px 18px;
-      border-radius: 99px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 40;
-      white-space: nowrap;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.75); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @keyframes cardPop {
-      from { transform: scale(0.88) translateY(20px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-      .board-row { display:flex; justify-content:space-between; gap:8px; }
-    .board-row > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .board-row > span:last-child { flex-shrink:0; white-space:nowrap; }
-</style>
+    .result-backdrop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--s4); background: var(--scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease); }
+    .result-backdrop.visible { opacity: 1; pointer-events: auto; }
+    .result-card { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; background: var(--paper); border-radius: 20px; box-shadow: var(--shadow); padding: var(--s6) var(--s5) var(--s5); display: flex; flex-direction: column; gap: var(--s4); transform: translateY(16px); transition: transform 0.45s var(--ease); }
+    .result-backdrop.visible .result-card { transform: translateY(0); }
+    .result-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+    .rank-badge.top1 { color: var(--accent); }
+    .hero-score-box { display: flex; flex-direction: column; gap: var(--s1); }
+    .hero-distance { font-size: 64px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .hero-sub { font-size: 17px; font-weight: 700; color: var(--ink); }
+    .hero-stone-num { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+    .attempts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--paper-tint); border-bottom: 1px solid var(--paper-tint); padding: var(--s3) 0; }
+    .attempt-cell { text-align: center; color: var(--ink-faint); }
+    .attempt-cell + .attempt-cell { border-left: 1px solid var(--paper-tint); }
+    .attempt-cell.best { color: var(--ink); }
+    .attempt-lbl { font-size: 12px; font-weight: 600; }
+    .attempt-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .attempt-skips { font-size: 12px; font-weight: 600; }
+    .mini-board { display: flex; flex-direction: column; }
+    .board-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: var(--s2) var(--s2); border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+    .board-row .rk { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+    .board-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board-row .ds { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .board-row.me { background: var(--paper-tint); }
+    .board-divider { height: 1px; margin: var(--s1) var(--s2); background: var(--paper-tint); }
+    .lake-picker { display: none; flex-direction: column; gap: var(--s2); }
+    .lake-picker.visible { display: flex; }
+    .lake-picker-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .lake-picker-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+    .lake-opt { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: 0 0 var(--s1); border: none; background: transparent; font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; white-space: nowrap; }
+    .lake-swatch { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--swatch-edge); transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+    .lake-opt[data-variant="0"] .lake-swatch { background: linear-gradient(180deg, var(--calm-a) 0%, var(--calm-b) 52%, var(--calm-c) 53%, var(--calm-c) 100%); }
+    .lake-opt[data-variant="1"] .lake-swatch { background: linear-gradient(180deg, var(--windy-a) 0%, var(--windy-b) 52%, var(--windy-c) 53%, var(--windy-c) 100%); }
+    .lake-opt[data-variant="2"] .lake-swatch { background: linear-gradient(180deg, var(--duck-a) 0%, var(--duck-b) 52%, var(--duck-c) 53%, var(--duck-c) 100%); }
+    .lake-opt:active .lake-swatch { transform: scale(0.96); }
+    .lake-opt.selected .lake-swatch { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+    .lake-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+    .lake-opt:disabled { opacity: 0.5; cursor: default; }
+    .card-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); }
+    .btn { font-family: var(--font); cursor: pointer; border: none; transition: transform 0.12s var(--ease), background-color 0.12s var(--ease); }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+    .btn-play { height: 48px; border-radius: 14px; background: var(--accent); color: var(--on-world); font-size: 17px; font-weight: 800; }
+    .btn-play:hover { background: var(--accent-press); }
+    .btn-share { height: 40px; background: transparent; color: var(--ink-soft); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; }
+    .btn-share:hover { text-decoration-color: currentColor; }
+    .toast { position: absolute; left: 50%; bottom: var(--s8); transform: translate(-50%, 8px); padding: var(--s2) var(--s4); border-radius: 12px; background: var(--ink); color: var(--on-world); font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s var(--ease), transform 0.25s var(--ease); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #ctlHint { position: fixed; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 60; background: var(--c-hint-background); color: var(--c-hint-white) !important; font: 800 16px/1.2 ui-rounded, system-ui, sans-serif; font-family: var(--font) !important; padding: 10px 18px; border-radius: 999px; pointer-events: none; transition: opacity 0.35s; white-space: nowrap; box-shadow: 0 3px 0 var(--c-black-shadow); text-shadow: var(--text-shadow); background: transparent !important; box-shadow: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .result-card, .result-backdrop, .toast, .stone-pip, .btn, .lake-swatch { transition: none; }
+    }
+  </style>
 </head>
 <body>
   <div id="app">
-    <canvas id="game"></canvas>
+    <canvas id="game" aria-label="Lake: swipe sideways to skip a stone"></canvas>
 
-    <div class="hud-top">
-      <div class="hud-row">
-        <div class="title-pill">
-          <span class="title-badge">SKIP STONES</span>
-          <div class="title-text-group">
-            <span class="title-main" id="titleMain">DAY 1 · Daily course</span>
-            <span class="title-seed" id="seedLabel">Seed #000000</span>
-          </div>
-        </div>
-        <div class="hud-actions">
-          <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">
-            <svg id="soundIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-            </svg>
-            <svg id="soundIconOff" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <line x1="22" y1="9" x2="16" y2="15"></line>
-              <line x1="16" y1="9" x2="22" y2="15"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="stats-strip">
+    <div class="hud">
+      <div class="hud-meta">
+        <div class="game-name">Skip Stones</div>
+        <div class="lake-line"><span id="titleMain">Day 1</span>, <span id="lakeVariantPill">calm lake</span><span id="lakeKeeperChip"></span></div>
+        <div class="wind-line" id="windChip"></div>
         <div class="stones-tray" id="stonesTray">
           <div class="stone-pip active"></div>
           <div class="stone-pip"></div>
           <div class="stone-pip"></div>
         </div>
-        <div class="live-score-pill">
-          <span class="live-dist" id="liveDist">0.0 m</span>
-          <span class="live-skips" id="liveSkips">0 skips</span>
-        </div>
+        <span class="seed-hidden" id="seedLabel"></span>
       </div>
-
-      <div class="keeper-row">
-        <div class="lake-keeper-chip" id="lakeKeeperChip">Lake set by u/pebble_wizard</div>
-        <div class="lake-variant-pill" id="lakeVariantPill">🌊 CALM</div>
-      </div>
-
-      <div class="course-bar">
-        <div class="wind-chip" id="windChip">→ 0.0</div>
-        <div class="radar-track" id="radarTrack"></div>
-      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">
+        <svg id="soundIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundIconOff" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+      </button>
     </div>
-
+    <div class="score" aria-live="polite">
+      <div class="live-dist" id="liveDist">0.0 m</div>
+      <div class="live-skips" id="liveSkips">0 skips</div>
+    </div>
+    <div class="course-bar"><div class="radar-track" id="radarTrack"></div></div>
     <div class="throw-chips" id="throwChips"></div>
     <div class="proto-badge" id="protoBadge">prototype · sample ghosts</div>
 
     <div class="result-backdrop" id="resultModal">
-      <div class="result-card">
+      <div class="result-card" role="dialog" aria-label="Today’s result">
         <div class="result-head">
-          <span class="result-kicker" id="resultKicker">DAY 1 · DAILY BEST</span>
-          <span class="rank-badge" id="rankBadge">#1 of 11 today</span>
+          <span class="result-kicker" id="resultKicker">Day 1</span>
+          <span class="rank-badge" id="rankBadge"></span>
         </div>
-
         <div class="hero-score-box">
           <div class="hero-distance" id="resDistance">0.0 m</div>
           <div class="hero-sub" id="resSkips">0 skips</div>
-          <div class="hero-stone-num" id="resPassed">Passed 0 players today</div>
+          <div class="hero-stone-num" id="resPassed"></div>
         </div>
-
         <div class="attempts-row" id="attemptsRow"></div>
-
         <div class="mini-board" id="miniBoard"></div>
-
         <div class="lake-picker" id="lakePicker">
-          <div class="lake-picker-title">👑 You're #1 — pick tomorrow's lake</div>
+          <div class="lake-picker-title">You lead today. Choose tomorrow’s lake</div>
           <div class="lake-picker-btns">
-            <button type="button" class="lake-opt" data-variant="0">
-              <span class="lake-opt-ico">🌊</span>
-              <span>CALM</span>
-              <span class="lake-opt-sub">Many pads</span>
-            </button>
-            <button type="button" class="lake-opt" data-variant="1">
-              <span class="lake-opt-ico">💨</span>
-              <span>WINDY</span>
-              <span class="lake-opt-sub">Big waves</span>
-            </button>
-            <button type="button" class="lake-opt" data-variant="2">
-              <span class="lake-opt-ico">🦆</span>
-              <span>DUCK PARTY</span>
-              <span class="lake-opt-sub">Moving ducks</span>
-            </button>
+            <button type="button" class="lake-opt" data-variant="0"><span class="lake-swatch"></span><span>Calm</span></button>
+            <button type="button" class="lake-opt" data-variant="1"><span class="lake-swatch"></span><span>Windy</span></button>
+            <button type="button" class="lake-opt" data-variant="2"><span class="lake-swatch"></span><span>Duck party</span></button>
           </div>
         </div>
-
         <div class="card-actions">
-          <button class="btn btn-play" id="playAgainBtn">Play again</button>
+          <button class="btn btn-play" id="playAgainBtn">Throw again</button>
           <button class="btn btn-share" id="shareBtn">Share</button>
         </div>
       </div>
@@ -716,6 +224,127 @@
 
   <script type="module" src="./bridge.ts"></script>
   <script type="module">
+    const colorTokens = getComputedStyle(document.documentElement);
+    const COLORS = {
+      calmSkyA: colorTokens.getPropertyValue("--c-calm-sky-a").trim(),
+      calmSkyB: colorTokens.getPropertyValue("--c-calm-sky-b").trim(),
+      calmSkyC: colorTokens.getPropertyValue("--c-calm-sky-c").trim(),
+      calmSun: colorTokens.getPropertyValue("--c-calm-sun").trim(),
+      calmHillA: colorTokens.getPropertyValue("--c-calm-hill-a").trim(),
+      calmHillB: colorTokens.getPropertyValue("--c-calm-hill-b").trim(),
+      calmHillC: colorTokens.getPropertyValue("--c-calm-hill-c").trim(),
+      calmWaterA: colorTokens.getPropertyValue("--c-calm-water-a").trim(),
+      calmWaterB: colorTokens.getPropertyValue("--c-calm-water-b").trim(),
+      calmWaterC: colorTokens.getPropertyValue("--c-calm-water-c").trim(),
+      calmWaterD: colorTokens.getPropertyValue("--c-calm-water-d").trim(),
+      calmShore: colorTokens.getPropertyValue("--c-calm-shore").trim(),
+      calmShoreTop: colorTokens.getPropertyValue("--c-calm-shore-top").trim(),
+      calmReed: colorTokens.getPropertyValue("--c-calm-reed").trim(),
+      windySkyA: colorTokens.getPropertyValue("--c-windy-sky-a").trim(),
+      windySkyB: colorTokens.getPropertyValue("--c-windy-sky-b").trim(),
+      windySkyC: colorTokens.getPropertyValue("--c-windy-sky-c").trim(),
+      windySun: colorTokens.getPropertyValue("--c-windy-sun").trim(),
+      windyHillA: colorTokens.getPropertyValue("--c-windy-hill-a").trim(),
+      windyHillB: colorTokens.getPropertyValue("--c-windy-hill-b").trim(),
+      windyHillC: colorTokens.getPropertyValue("--c-windy-hill-c").trim(),
+      windyWaterA: colorTokens.getPropertyValue("--c-windy-water-a").trim(),
+      windyWaterB: colorTokens.getPropertyValue("--c-windy-water-b").trim(),
+      windyWaterC: colorTokens.getPropertyValue("--c-windy-water-c").trim(),
+      windyWaterD: colorTokens.getPropertyValue("--c-windy-water-d").trim(),
+      windyShore: colorTokens.getPropertyValue("--c-windy-shore").trim(),
+      windyShoreTop: colorTokens.getPropertyValue("--c-windy-shore-top").trim(),
+      windyReed: colorTokens.getPropertyValue("--c-windy-reed").trim(),
+      duckSkyA: colorTokens.getPropertyValue("--c-duck-sky-a").trim(),
+      duckSkyB: colorTokens.getPropertyValue("--c-duck-sky-b").trim(),
+      duckSkyC: colorTokens.getPropertyValue("--c-duck-sky-c").trim(),
+      duckSun: colorTokens.getPropertyValue("--c-duck-sun").trim(),
+      duckHillA: colorTokens.getPropertyValue("--c-duck-hill-a").trim(),
+      duckHillB: colorTokens.getPropertyValue("--c-duck-hill-b").trim(),
+      duckHillC: colorTokens.getPropertyValue("--c-duck-hill-c").trim(),
+      duckWaterA: colorTokens.getPropertyValue("--c-duck-water-a").trim(),
+      duckWaterB: colorTokens.getPropertyValue("--c-duck-water-b").trim(),
+      duckWaterC: colorTokens.getPropertyValue("--c-duck-water-c").trim(),
+      duckWaterD: colorTokens.getPropertyValue("--c-duck-water-d").trim(),
+      duckShore: colorTokens.getPropertyValue("--c-duck-shore").trim(),
+      duckShoreTop: colorTokens.getPropertyValue("--c-duck-shore-top").trim(),
+      duckReed: colorTokens.getPropertyValue("--c-duck-reed").trim(),
+      outline: colorTokens.getPropertyValue("--c-outline").trim(),
+      white: colorTokens.getPropertyValue("--c-white").trim(),
+      waterWhite: colorTokens.getPropertyValue("--c-water-white").trim(),
+      splashFoam: colorTokens.getPropertyValue("--c-splash-foam").trim(),
+      splashBlue: colorTokens.getPropertyValue("--c-splash-blue").trim(),
+      plumeFoam: colorTokens.getPropertyValue("--c-plume-foam").trim(),
+      plumeBlue: colorTokens.getPropertyValue("--c-plume-blue").trim(),
+      padGreen: colorTokens.getPropertyValue("--c-pad-green").trim(),
+      petalPink: colorTokens.getPropertyValue("--c-petal-pink").trim(),
+      featherCream: colorTokens.getPropertyValue("--c-feather-cream").trim(),
+      featherGold: colorTokens.getPropertyValue("--c-feather-gold").trim(),
+      bubble: colorTokens.getPropertyValue("--c-bubble").trim(),
+      gold: colorTokens.getPropertyValue("--c-gold").trim(),
+      coral: colorTokens.getPropertyValue("--c-coral").trim(),
+      mint: colorTokens.getPropertyValue("--c-mint").trim(),
+      goldSpark: colorTokens.getPropertyValue("--c-gold-spark").trim(),
+      goldSparkLight: colorTokens.getPropertyValue("--c-gold-spark-light").trim(),
+      ripple: colorTokens.getPropertyValue("--c-ripple").trim(),
+      deepBlue: colorTokens.getPropertyValue("--c-deep-blue").trim(),
+      popupCream: colorTokens.getPropertyValue("--c-popup-cream").trim(),
+      radarPad: colorTokens.getPropertyValue("--c-radar-pad").trim(),
+      white45: colorTokens.getPropertyValue("--c-white-45").trim(),
+      accentLegacy: colorTokens.getPropertyValue("--c-accent-legacy").trim(),
+      lilyRipple: colorTokens.getPropertyValue("--c-lily-ripple").trim(),
+      lilyGreen: colorTokens.getPropertyValue("--c-lily-green").trim(),
+      goldOrange: colorTokens.getPropertyValue("--c-gold-orange").trim(),
+      mintLight: colorTokens.getPropertyValue("--c-mint-light").trim(),
+      mintPale: colorTokens.getPropertyValue("--c-mint-pale").trim(),
+      rippleStrong: colorTokens.getPropertyValue("--c-ripple-strong").trim(),
+      rippleBlue: colorTokens.getPropertyValue("--c-ripple-blue").trim(),
+      ripplePale: colorTokens.getPropertyValue("--c-ripple-pale").trim(),
+      cloud: colorTokens.getPropertyValue("--c-cloud").trim(),
+      windWhite: colorTokens.getPropertyValue("--c-wind-white").trim(),
+      ghostGoldRing: colorTokens.getPropertyValue("--c-ghost-gold-ring").trim(),
+      ghostBlueRing: colorTokens.getPropertyValue("--c-ghost-blue-ring").trim(),
+      goldTrail: colorTokens.getPropertyValue("--c-gold-trail").trim(),
+      ghostTrailHsla: colorTokens.getPropertyValue("--c-ghost-trail-hsla").trim(),
+      goldGlow: colorTokens.getPropertyValue("--c-gold-glow").trim(),
+      goldSkipDot: colorTokens.getPropertyValue("--c-gold-skip-dot").trim(),
+      goldRipple: colorTokens.getPropertyValue("--c-gold-ripple").trim(),
+      ghostRippleHsla: colorTokens.getPropertyValue("--c-ghost-ripple-hsla").trim(),
+      ghostStoneHsla: colorTokens.getPropertyValue("--c-ghost-stone-hsla").trim(),
+      deepBlue55: colorTokens.getPropertyValue("--c-deep-blue-55").trim(),
+      inkShadow: colorTokens.getPropertyValue("--c-ink-shadow").trim(),
+      deepBlue25: colorTokens.getPropertyValue("--c-deep-blue-25").trim(),
+      white80: colorTokens.getPropertyValue("--c-white-80").trim(),
+      savedBest: colorTokens.getPropertyValue("--c-saved-best").trim(),
+      goldHighlight: colorTokens.getPropertyValue("--c-gold-highlight").trim(),
+      white55: colorTokens.getPropertyValue("--c-white-55").trim(),
+      white35: colorTokens.getPropertyValue("--c-white-35").trim(),
+      lilyPad: colorTokens.getPropertyValue("--c-lily-pad").trim(),
+      ink: colorTokens.getPropertyValue("--c-ink").trim(),
+      duckBody: colorTokens.getPropertyValue("--c-duck-body").trim(),
+      duckWing: colorTokens.getPropertyValue("--c-duck-wing").trim(),
+      duckBeak: colorTokens.getPropertyValue("--c-duck-beak").trim(),
+      splashWhite: colorTokens.getPropertyValue("--c-splash-white").trim(),
+      splashStroke: colorTokens.getPropertyValue("--c-splash-stroke").trim(),
+      goldParticleRgb: colorTokens.getPropertyValue("--c-gold-particle-rgb").trim(),
+      creamParticleRgb: colorTokens.getPropertyValue("--c-cream-particle-rgb").trim(),
+      goldRing: colorTokens.getPropertyValue("--c-gold-ring").trim(),
+      rippleRing: colorTokens.getPropertyValue("--c-ripple-ring").trim(),
+      shadowOval: colorTokens.getPropertyValue("--c-shadow-oval").trim(),
+      stoneGold: colorTokens.getPropertyValue("--c-stone-gold").trim(),
+      stone: colorTokens.getPropertyValue("--c-stone").trim(),
+      stoneGoldTop: colorTokens.getPropertyValue("--c-stone-gold-top").trim(),
+      stoneTop: colorTokens.getPropertyValue("--c-stone-top").trim(),
+      goldSwipe: colorTokens.getPropertyValue("--c-gold-swipe").trim(),
+      deepBlue22: colorTokens.getPropertyValue("--c-deep-blue-22").trim(),
+      perfect: colorTokens.getPropertyValue("--c-perfect").trim(),
+      fingerFade: colorTokens.getPropertyValue("--c-finger-fade").trim(),
+      goldTrailRgb: colorTokens.getPropertyValue("--c-gold-trail-rgb").trim(),
+      goldTrailGlow: colorTokens.getPropertyValue("--c-gold-trail-glow").trim(),
+      white75: colorTokens.getPropertyValue("--c-white-75").trim(),
+      inkShadowSoft: colorTokens.getPropertyValue("--c-ink-shadow-soft").trim(),
+      hintBackground: colorTokens.getPropertyValue("--c-hint-background").trim(),
+      blackShadow: colorTokens.getPropertyValue("--c-black-shadow").trim(),
+    };
     (async () => {
       "use strict";
 
@@ -746,12 +375,20 @@
       const playerDisplayName = (B && B.username) ? formatUser(B.username) : "YOU (Today)";
 
       const VARIANT_META = [
-        { id: 0, name: "CALM", label: "🌊 CALM" },
-        { id: 1, name: "WINDY", label: "💨 WINDY" },
-        { id: 2, name: "DUCK PARTY", label: "🦆 DUCK PARTY" },
+        { id: 0, name: "CALM", label: "calm lake" },
+        { id: 1, name: "WINDY", label: "windy lake" },
+        { id: 2, name: "DUCK PARTY", label: "duck party lake" },
       ];
       const rawVar = (B && B.lake && B.lake.variant !== undefined) ? Number(B.lake.variant) : 0;
       const lakeVariant = (rawVar === 1 || rawVar === 2) ? rawVar : 0;
+      // World palettes (no outlines; atmospheric perspective). Index = lake variant.
+      const PALETTES = [
+        { sky: [COLORS.calmSkyA, COLORS.calmSkyB, COLORS.calmSkyC], sun: COLORS.calmSun, hills: [COLORS.calmHillA, COLORS.calmHillB, COLORS.calmHillC], water: [COLORS.calmWaterA, COLORS.calmWaterB, COLORS.calmWaterC, COLORS.calmWaterD], shore: COLORS.calmShore, shoreTop: COLORS.calmShoreTop, reed: COLORS.calmReed },
+        { sky: [COLORS.windySkyA, COLORS.windySkyB, COLORS.windySkyC], sun: COLORS.windySun, hills: [COLORS.windyHillA, COLORS.windyHillB, COLORS.windyHillC], water: [COLORS.windyWaterA, COLORS.windyWaterB, COLORS.windyWaterC, COLORS.windyWaterD], shore: COLORS.windyShore, shoreTop: COLORS.windyShoreTop, reed: COLORS.windyReed },
+        { sky: [COLORS.duckSkyA, COLORS.duckSkyB, COLORS.duckSkyC], sun: COLORS.duckSun, hills: [COLORS.duckHillA, COLORS.duckHillB, COLORS.duckHillC], water: [COLORS.duckWaterA, COLORS.duckWaterB, COLORS.duckWaterC, COLORS.duckWaterD], shore: COLORS.duckShore, shoreTop: COLORS.duckShoreTop, reed: COLORS.duckReed },
+      ];
+      const PAL = PALETTES[lakeVariant];
+      const OUTLINE = COLORS.outline;
 
       function hashString(str) {
         let h = 2166136261 >>> 0;
@@ -776,7 +413,7 @@
       const rng = mulberry32(dailySeedInt);
 
       document.getElementById("titleMain").textContent = `Day ${dayNum}`;
-      document.getElementById("resultKicker").textContent = `DAY ${dayNum} · DAILY BEST`;
+      document.getElementById("resultKicker").textContent = `Day ${dayNum}`;
       document.getElementById("seedLabel").textContent = `Daily lake · ${dateStr}`;
       document.getElementById("lakeVariantPill").textContent = VARIANT_META[lakeVariant].label;
 
@@ -814,9 +451,7 @@
       const keeperName = B
         ? (B.lake && B.lake.by ? formatUser(B.lake.by) : null)
         : "u/pebble_wizard";
-      document.getElementById("lakeKeeperChip").textContent = keeperName
-        ? `Lake set by ${keeperName}`
-        : `Daily Lake · First to #1 sets tomorrow`;
+      document.getElementById("lakeKeeperChip").textContent = keeperName ? `, picked by ${keeperName}` : "";
 
       // Daily Course Features (generated from date seed + variant 0/1/2)
       const course = (() => {
@@ -978,11 +613,11 @@
 
       const windChip = document.getElementById("windChip");
       if (Math.abs(course.wind) < 0.2) {
-        windChip.textContent = "🍃 Calm";
+        windChip.textContent = "no wind";
       } else if (course.wind > 0) {
-        windChip.textContent = `🍃 → +${course.wind.toFixed(1)}`;
+        windChip.textContent = `wind ${course.wind.toFixed(1)} →`;
       } else {
-        windChip.textContent = `🍃 ← ${course.wind.toFixed(1)}`;
+        windChip.textContent = `← wind ${Math.abs(course.wind).toFixed(1)}`;
       }
 
       /* =========================================================
@@ -1393,7 +1028,7 @@
           const a = Math.random() * Math.PI * 2;
           let vx = 0;
           let vy = 0;
-          let color = "#FFFFFF";
+          let color = COLORS.white;
           let size = 3 + Math.random() * 4;
           let life = 0.45 + Math.random() * 0.35;
           let grav = 11;
@@ -1403,46 +1038,46 @@
             const spd = 2.5 + Math.random() * 6.2;
             vx = -Math.cos(ang) * spd * 0.65 + (Math.random() - 0.5) * 2.2;
             vy = Math.sin(ang) * spd;
-            color = Math.random() > 0.3 ? "#E6FAFF" : "#8ADAF0";
+            color = Math.random() > 0.3 ? COLORS.splashFoam : COLORS.splashBlue;
             size = 2.5 + Math.random() * 4.5;
           } else if (kind === "plume") {
             const ang = Math.PI * 0.36 + Math.random() * Math.PI * 0.28;
             const spd = 5.5 + Math.random() * 9.5;
             vx = Math.cos(ang) * spd * 0.42 + (Math.random() - 0.5) * 1.8;
             vy = Math.sin(ang) * spd;
-            color = Math.random() > 0.25 ? "#F2FDFF" : "#7AD3EC";
+            color = Math.random() > 0.25 ? COLORS.plumeFoam : COLORS.plumeBlue;
             size = 3.5 + Math.random() * 5.8;
             life = 0.65 + Math.random() * 0.45;
           } else if (kind === "lily") {
             vx = Math.cos(a) * (2 + Math.random() * 5);
             vy = Math.abs(Math.sin(a)) * (3 + Math.random() * 5);
-            color = Math.random() > 0.4 ? "#6EE39C" : "#FFD659";
+            color = Math.random() > 0.4 ? COLORS.padGreen : COLORS.petalPink;
             size = 3.5 + Math.random() * 4;
           } else if (kind === "feather") {
             vx = (Math.random() - 0.5) * 6.5;
             vy = 2.5 + Math.random() * 5;
-            color = Math.random() > 0.3 ? "#FFFDF5" : "#FFE073";
+            color = Math.random() > 0.3 ? COLORS.featherCream : COLORS.featherGold;
             size = 4.5 + Math.random() * 4;
             grav = 3.2;
             life = 0.9 + Math.random() * 0.5;
           } else if (kind === "bubble") {
             vx = (Math.random() - 0.5) * 1.1;
             vy = 1.4 + Math.random() * 2.0;
-            color = "rgba(230, 250, 255, 0.85)";
+            color = COLORS.bubble;
             size = 2.2 + Math.random() * 3.5;
             grav = -1.5;
             life = 0.55 + Math.random() * 0.45;
           } else if (kind === "gold") {
             vx = Math.cos(a) * (3 + Math.random() * 6.5);
             vy = Math.sin(a) * (3 + Math.random() * 6.5) + 2;
-            color = ["#FFD23F", "#FF6B57", "#67E2A7", "#FFFFFF"][Math.floor(Math.random() * 4)];
+            color = [COLORS.gold, COLORS.coral, COLORS.mint, COLORS.white][Math.floor(Math.random() * 4)];
             size = 4 + Math.random() * 4;
             grav = 6;
             life = 0.75 + Math.random() * 0.45;
           } else if (kind === "goldSpark") {
             vx = (Math.random() - 0.5) * 2.4 - 1.2;
             vy = (Math.random() - 0.5) * 2.4 + 0.8;
-            color = Math.random() > 0.35 ? "#FFD84D" : "#FFF6B8";
+            color = Math.random() > 0.35 ? COLORS.goldSpark : COLORS.goldSparkLight;
             size = 2.2 + Math.random() * 2.8;
             grav = 2.8;
             life = 0.28 + Math.random() * 0.22;
@@ -1463,7 +1098,7 @@
         }
       }
 
-      function spawnRipple(wx, wy, strength, color = "rgba(240, 252, 255, 0.9)", delay = 0) {
+      function spawnRipple(wx, wy, strength, color = COLORS.ripple, delay = 0) {
         ripples.push({
           x: wx,
           y: wy,
@@ -1486,7 +1121,7 @@
         });
       }
 
-      function spawnPopup(wx, wy, text, color = "#173042", bg = "#FFF9EE", scale = 1.0) {
+      function spawnPopup(wx, wy, text, color = COLORS.deepBlue, bg = COLORS.popupCream, scale = 1.0) {
         // keep at most 2 popups on screen so they never pile up
         while (popups.length >= 2) popups.shift();
         popups.push({
@@ -1597,25 +1232,25 @@
         for (const p of course.pads) {
           const el = document.createElement("span");
           el.className = "radar-dot";
-          el.style.cssText = `left:${radarPct(p.x)}%;width:7px;height:7px;background:#4BD18B;border:1.5px solid #173042;`;
+          el.style.cssText = `left:${radarPct(p.x)}%;width:7px;height:7px;background:${COLORS.radarPad};border:1.5px solid ${COLORS.deepBlue};`;
           radarTrackEl.appendChild(el);
           radarPadDots.push(el);
         }
         for (const d of course.ducks) {
           const el = document.createElement("span");
           el.className = "radar-dot";
-          el.style.cssText = `left:${radarPct(d.x)}%;width:7px;height:7px;background:#FFD23F;border:1.5px solid #173042;`;
+          el.style.cssText = `left:${radarPct(d.x)}%;width:7px;height:7px;background:${COLORS.gold};border:1.5px solid ${COLORS.deepBlue};`;
           radarTrackEl.appendChild(el);
           radarDuckDots.push(el);
         }
         radarFlagDot = document.createElement("span");
         radarFlagDot.className = "radar-dot";
-        radarFlagDot.style.cssText = `width:9px;height:9px;background:#FF6B57;border:1.5px solid #173042;display:none;`;
+        radarFlagDot.style.cssText = `width:9px;height:9px;background:${COLORS.coral};border:1.5px solid ${COLORS.deepBlue};display:none;`;
         radarTrackEl.appendChild(radarFlagDot);
 
         radarStoneDot = document.createElement("span");
         radarStoneDot.className = "radar-dot";
-        radarStoneDot.style.cssText = `width:10px;height:10px;background:#FFFFFF;border:2px solid #173042;z-index:2;display:none;`;
+        radarStoneDot.style.cssText = `width:10px;height:10px;background:${COLORS.white};border:2px solid ${COLORS.deepBlue};z-index:2;display:none;`;
         radarTrackEl.appendChild(radarStoneDot);
       }
       initRadar();
@@ -1676,19 +1311,19 @@
         const angleRad = Math.max(-0.85, Math.min(1.05, rawAngleRad));
         const angleDeg = (angleRad * 180) / Math.PI;
 
-        let color = "#FFB830";
+        let color = COLORS.waterWhite;
         let label = "nice";
         if (angleDeg > 25) {
-          color = "#FF5247";
+          color = COLORS.white45;
           label = "too steep";
         } else if (angleDeg < -3) {
-          color = "#FF5247";
+          color = COLORS.white45;
           label = "aim up a bit";
         } else if (power01 < 0.35) {
-          color = "#FF5247";
+          color = COLORS.white45;
           label = "flick faster";
         } else if (angleDeg >= 9 && angleDeg <= 15 && power01 >= 0.7) {
-          color = "#2FC687";
+          color = COLORS.accentLegacy;
           label = "PERFECT";
         }
 
@@ -1974,7 +1609,7 @@
             triggerSlowMo(0.32, 0.34);
             triggerShake(7);
             spawnParticles(stone.x, Math.max(0.8, stone.y), 20, "gold");
-            spawnPopup(stone.x, Math.max(1.5, stone.y + 0.9), "NEW #1!", "#173042", "#67E2A7", 1.3);
+            spawnPopup(stone.x, Math.max(1.5, stone.y + 0.9), "new #1", COLORS.deepBlue, COLORS.mint, 1.3);
           }
 
           // Check low-flying duck collision
@@ -1995,7 +1630,7 @@
               triggerShake(9);
               triggerSlowMo(0.22, 0.4);
               spawnParticles(duck.x, 0.65, 16, "feather");
-              spawnPopup(duck.x, 1.9, "QUACK! DUCK BONK", "#173042", "#FFE073", 1.15);
+              spawnPopup(duck.x, 1.9, "quack!", COLORS.deepBlue, COLORS.featherGold, 1.15);
               updateLiveHUD();
               continue;
             }
@@ -2077,9 +1712,9 @@
             haptic(Math.min(40, 8 + 3 * stone.skips));
             triggerShake(6.5);
             triggerSlowMo(0.24, 0.36);
-            spawnRipple(pad.x, surfY, 1.3, "rgba(110, 232, 160, 0.95)");
+            spawnRipple(pad.x, surfY, 1.3, COLORS.lilyRipple);
             spawnParticles(pad.x, surfY + 0.1, 14, "lily");
-            spawnPopup(pad.x, surfY + 1.5, "LILY BOOST! +1", "#173042", "#6EE39C", 0.9);
+            spawnPopup(pad.x, surfY + 1.5, "lily +1", COLORS.deepBlue, COLORS.lilyGreen, 0.9);
             updateLiveHUD();
             return;
           }
@@ -2117,43 +1752,43 @@
           spawnParticles(stone.x, surfY + 0.05, particleCount, "splash");
 
           let label = `x${stone.skips}`;
-          let color = "#173042";
-          let bg = "#FFF9EE";
+          let color = COLORS.deepBlue;
+          let bg = COLORS.popupCream;
           let sc = 0.96;
           if (stone.skips >= 12) {
             label = stone.skips === 12 ? "x12 UNREAL" : `x${stone.skips} UNREAL`;
-            color = "#FFF9EE";
-            bg = "#FF6B57";
+            color = COLORS.popupCream;
+            bg = COLORS.coral;
             sc = 1.32;
           } else if (stone.skips === 8) {
-            label = "x8 SKIPPING LEGEND";
-            bg = "#FFD23F";
+            label = "x8 legend";
+            bg = COLORS.gold;
             sc = 1.26;
           } else if (stone.skips >= 9) {
-            label = `🔥 x${stone.skips}`;
-            bg = "#FFD23F";
+            label = `x${stone.skips}`;
+            bg = COLORS.gold;
             sc = 1.2;
           } else if (stone.skips === 5) {
-            label = "x5 🔥 ON FIRE";
-            bg = "#FFB830";
+            label = "x5 on fire";
+            bg = COLORS.goldOrange;
             sc = 1.18;
           } else if (stone.skips >= 6) {
-            label = `🔥 x${stone.skips}`;
-            bg = "#FFE073";
+            label = `x${stone.skips}`;
+            bg = COLORS.featherGold;
             sc = 1.12;
           } else if (stone.skips === 3) {
-            label = "x3 NICE";
-            bg = "#B6F4D6";
+            label = "x3 nice";
+            bg = COLORS.mintLight;
             sc = 1.1;
           } else if (stone.skips === 4) {
-            label = "x4 NICE";
-            bg = "#DDF7EC";
+            label = "x4 nice";
+            bg = COLORS.mintPale;
             sc = 1.05;
           }
           spawnPopup(stone.x, surfY + 1.25, label, color, bg, sc);
           updateLiveHUD();
         } else {
-          spawnPopup(stone.x, surfY + 1.25, "KERPLUNK!", "#FFF9EE", "#FF6B57", 1.15);
+          spawnPopup(stone.x, surfY + 1.25, "kerplunk", COLORS.popupCream, COLORS.coral, 1.15);
           beginSink(false);
         }
       }
@@ -2172,9 +1807,9 @@
           triggerShake(stone.skips === 0 ? 8 : 5);
         }
         spawnSplashColumn(stone.x, surfY);
-        spawnRipple(stone.x, surfY, 1.35, "rgba(240, 252, 255, 0.95)", 0);
-        spawnRipple(stone.x, surfY, 1.85, "rgba(210, 245, 255, 0.85)", 0.08);
-        spawnRipple(stone.x, surfY, 2.35, "rgba(180, 238, 255, 0.75)", 0.16);
+        spawnRipple(stone.x, surfY, 1.35, COLORS.rippleStrong, 0);
+        spawnRipple(stone.x, surfY, 1.85, COLORS.rippleBlue, 0.08);
+        spawnRipple(stone.x, surfY, 2.35, COLORS.ripplePale, 0.16);
         spawnParticles(stone.x, surfY + 0.05, 24, "plume");
       }
 
@@ -2305,12 +1940,12 @@
         if (myRank <= 3) SFX.successFanfare();
 
         const rankBadge = document.getElementById("rankBadge");
-        rankBadge.textContent = `#${myRank} of ${totalPlayers} today`;
+        rankBadge.textContent = `${myRank} of ${totalPlayers} today`;
         rankBadge.classList.toggle("top1", isTop);
 
         document.getElementById("resDistance").textContent = `${best.dist.toFixed(1)} m`;
         document.getElementById("resSkips").textContent = `${best.skips} ${best.skips === 1 ? "skip" : "skips"}`;
-        const streakTxt = streak > 1 ? ` · 🔥 ${streak}d streak` : "";
+        const streakTxt = streak > 1 ? `, ${streak}-day streak` : "";
         document.getElementById("resPassed").textContent =
           `Passed ${beatCount} ${beatCount === 1 ? "player" : "players"} today${streakTxt}`;
 
@@ -2323,7 +1958,7 @@
           cell.className = "attempt-cell" + (isBest ? " best" : "");
           cell.innerHTML = `
             <div class="attempt-lbl">Stone ${idx + 1}</div>
-            <div class="attempt-val">${t.dist.toFixed(1)}m</div>
+            <div class="attempt-val">${t.dist.toFixed(1)} m</div>
             <div class="attempt-skips">${t.skips} skips</div>
           `;
           attemptsRow.appendChild(cell);
@@ -2339,8 +1974,7 @@
           const row = document.createElement("div");
           row.className = "board-row" + (entry.isMe ? " me" : "");
           row.innerHTML = `
-            <span>#${i + 1} ${entry.name}</span>
-            <span>${entry.dist.toFixed(1)}m · ${entry.skips}x</span>
+            <span class="rk">${i + 1}</span><span class="nm">${entry.name}</span><span class="ds">${entry.dist.toFixed(1)} m</span>
           `;
           miniBoard.appendChild(row);
         });
@@ -2351,8 +1985,7 @@
           const meRow = document.createElement("div");
           meRow.className = "board-row me";
           meRow.innerHTML = `
-            <span>#${myRank} ${playerDisplayName}</span>
-            <span>${boardDist.toFixed(1)}m · ${boardSkips}x</span>
+            <span class="rk">${myRank}</span><span class="nm">${playerDisplayName}</span><span class="ds">${boardDist.toFixed(1)} m</span>
           `;
           miniBoard.appendChild(meRow);
         }
@@ -2451,28 +2084,30 @@
       function drawSkyAndBackdrop() {
         if (cachedSkyH !== viewH) {
           cachedSkyH = viewH;
-          cachedSkyGrad = ctx.createLinearGradient(0, 0, 0, viewH * 0.55);
-          cachedSkyGrad.addColorStop(0, "#FFF4DE");
-          cachedSkyGrad.addColorStop(0.55, "#D9F0F7");
-          cachedSkyGrad.addColorStop(1, "#BCE3EE");
+          cachedSkyGrad = ctx.createLinearGradient(0, 0, 0, viewH * 0.5);
+          cachedSkyGrad.addColorStop(0, PAL.sky[0]);
+          cachedSkyGrad.addColorStop(0.6, PAL.sky[1]);
+          cachedSkyGrad.addColorStop(1, PAL.sky[2]);
         }
         ctx.fillStyle = cachedSkyGrad;
         ctx.fillRect(0, 0, viewW, viewH);
 
         // Warm Sun Disc
-        const sunX = viewW * 0.82 - camX * 1.2;
-        const sunY = viewH * 0.24;
-        ctx.fillStyle = "rgba(255, 224, 128, 0.45)";
+        const sunX = viewW * 0.7 - camX * 1.2;
+        const sunY = viewH * 0.5 - 86;
+        ctx.fillStyle = PAL.sun;
+        ctx.globalAlpha = 0.25;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 58, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 70, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#FFD76A";
+        ctx.globalAlpha = 0.95;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 36, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 30, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = 1;
 
         // Stylized Clouds (parallax)
-        ctx.fillStyle = "rgba(255, 252, 245, 0.85)";
+        ctx.fillStyle = COLORS.cloud;
         const cloudSpan = viewW + 240;
         for (let i = 0; i < CLOUDS.length; i++) {
           const c = CLOUDS[i];
@@ -2480,15 +2115,24 @@
           const cy = viewH * c.y;
           const s = c.s;
           ctx.beginPath();
-          ctx.arc(cx, cy, 18 * s, 0, Math.PI * 2);
-          ctx.arc(cx + 18 * s, cy - 6 * s, 22 * s, 0, Math.PI * 2);
-          ctx.arc(cx + 38 * s, cy, 17 * s, 0, Math.PI * 2);
+          ctx.ellipse(cx + 30 * s, cy, 70 * s, 5 * s, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Distant Rolling Hills (parallax)
         const waterScreenY = viewH * 0.5 + shakeY;
-        ctx.fillStyle = "#94C8B8";
+        ctx.fillStyle = PAL.hills[0];
+        ctx.beginPath();
+        ctx.moveTo(0, waterScreenY);
+        for (let sx = 0; sx <= viewW + 20; sx += 24) {
+          const wx = sx + camX * 3;
+          const hy = Math.sin(wx * 0.006 + 0.7) * 30 + Math.cos(wx * 0.013) * 14;
+          ctx.lineTo(sx, waterScreenY - 70 - hy);
+        }
+        ctx.lineTo(viewW, waterScreenY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = PAL.hills[1];
         ctx.beginPath();
         ctx.moveTo(0, waterScreenY);
         for (let sx = 0; sx <= viewW + 20; sx += 20) {
@@ -2500,7 +2144,7 @@
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = "#6FA898";
+        ctx.fillStyle = PAL.hills[2];
         ctx.beginPath();
         ctx.moveTo(0, waterScreenY);
         for (let sx = 0; sx <= viewW + 20; sx += 16) {
@@ -2520,7 +2164,7 @@
         const count = lakeVariant === 1 ? 10 : 6;
         const span = viewW + 120;
         ctx.save();
-        ctx.strokeStyle = lakeVariant === 1 ? "rgba(255, 255, 255, 0.65)" : "rgba(255, 255, 255, 0.45)";
+        ctx.strokeStyle = lakeVariant === 1 ? COLORS.windWhite : COLORS.white45;
         ctx.lineWidth = lakeVariant === 1 ? 2.4 : 2;
         ctx.lineCap = "round";
         for (let i = 0; i < count; i++) {
@@ -2552,7 +2196,7 @@
           // Real skip path: dashed arc hops between skipXs (GOLD for #1!)
           // Everyone's skip marks stay on the lake as faint rings
           if (g.skipXs && g.skipXs.length > 0) {
-            ctx.strokeStyle = isTopGhost ? "rgba(255, 214, 102, 0.55)" : "rgba(235, 250, 255, 0.32)";
+            ctx.strokeStyle = isTopGhost ? COLORS.ghostGoldRing : COLORS.ghostBlueRing;
             ctx.lineWidth = 1.2;
             for (let s = 0; s < g.skipXs.length; s++) {
               const rx = worldToScreen(g.skipXs[s], 0, SCRATCH_C).x;
@@ -2563,10 +2207,10 @@
             }
           }
           ctx.strokeStyle = isTopGhost
-            ? "rgba(255, 184, 48, 0.95)"
-            : `hsla(${g.hue}, 45%, 40%, 0.16)`;
+            ? COLORS.goldTrail
+            : `hsla(${g.hue}, ${COLORS.ghostTrailHsla})`;
           ctx.lineWidth = isTopGhost ? 3.5 : 1.4;
-          if (isTopGhost) { ctx.shadowColor = "rgba(255, 200, 60, 0.8)"; ctx.shadowBlur = 8; }
+          if (isTopGhost) { ctx.shadowColor = COLORS.goldGlow; ctx.shadowBlur = 8; }
           ctx.setLineDash([]);
           ctx.beginPath();
 
@@ -2592,7 +2236,7 @@
 
           // Tiny skip dots on #1 gold path
           if (isTopGhost && g.skipXs && g.skipXs.length > 0) {
-            ctx.fillStyle = "rgba(255, 224, 110, 0.9)";
+            ctx.fillStyle = COLORS.goldSkipDot;
             for (let s = 0; s < g.skipXs.length; s++) {
               const sx = worldToScreen(g.skipXs[s], 0, SCRATCH_C).x;
               ctx.beginPath();
@@ -2603,8 +2247,8 @@
 
           // Faint ripple on water at end point
           ctx.strokeStyle = isTopGhost
-            ? "rgba(255, 215, 90, 0.75)"
-            : `hsla(${g.hue}, 60%, 88%, 0.5)`;
+            ? COLORS.goldRipple
+            : `hsla(${g.hue}, ${COLORS.ghostRippleHsla})`;
           ctx.lineWidth = isTopGhost ? 2.0 : 1.6;
           ctx.beginPath();
           ctx.ellipse(endPos.x, waterScreenY + 3, 12, 3.5, 0, 0, Math.PI * 2);
@@ -2612,8 +2256,8 @@
 
           // Small ghost stone resting at its end
           const bob = Math.sin(simTime * 2.2 + idx) * 2;
-          ctx.fillStyle = isTopGhost ? "#FFD23F" : `hsla(${g.hue}, 45%, 62%, 0.75)`;
-          ctx.strokeStyle = isTopGhost ? "#173042" : "rgba(23, 48, 66, 0.55)";
+          ctx.fillStyle = isTopGhost ? COLORS.gold : `hsla(${g.hue}, ${COLORS.ghostStoneHsla})`;
+          ctx.strokeStyle = isTopGhost ? COLORS.deepBlue : COLORS.deepBlue55;
           ctx.lineWidth = isTopGhost ? 2 : 1.5;
           ctx.beginPath();
           ctx.ellipse(endPos.x, waterScreenY + 2 + bob, isTopGhost ? 7 : 6, 3.2, 0, 0, Math.PI * 2);
@@ -2632,13 +2276,8 @@
             ctx.save();
             ctx.translate(endPos.x, py);
             ctx.scale(popScale, popScale);
-            ctx.fillStyle = "#67E2A7";
-            ctx.strokeStyle = "#173042";
-            ctx.lineWidth = 2.2;
-            roundRect(ctx, -ptw / 2 - 9, -11, ptw + 18, 22, 11);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#173042";
+            ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+            ctx.fillStyle = COLORS.white;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(popLabel, 0, 1);
@@ -2649,7 +2288,7 @@
           const hideForFlag = isTopGhost && topHolder && topHolder.name === g.name;
           if (!hideForFlag && !isPopping && endPos.x > -120 && endPos.x < viewW + 120) {
             ctx.font = "800 11px ui-rounded, system-ui, sans-serif";
-            const label = `${g.name} · ${g.dist.toFixed(0)}m`;
+            const label = `${g.name}  ${g.dist.toFixed(0)} m`;
             const tw = ctx.measureText(label).width;
             let tagY = null;
             for (let row = 0; row < 3 && tagY === null; row++) {
@@ -2673,21 +2312,15 @@
               }
             }
             if (tagY !== null) {
-              ctx.strokeStyle = "rgba(23, 48, 66, 0.25)";
+              ctx.strokeStyle = COLORS.deepBlue25;
               ctx.lineWidth = 1.2;
               ctx.beginPath();
               ctx.moveTo(endPos.x, waterScreenY);
               ctx.lineTo(endPos.x, tagY + 10);
               ctx.stroke();
 
-              ctx.fillStyle = "rgba(255, 249, 238, 0.88)";
-              ctx.strokeStyle = "rgba(23, 48, 66, 0.45)";
-              ctx.lineWidth = 1.5;
-              roundRect(ctx, endPos.x - tw / 2 - 6, tagY - 8, tw + 12, 18, 9);
-              ctx.fill();
-              ctx.stroke();
-
-              ctx.fillStyle = "#2A4B60";
+              ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+              ctx.fillStyle = COLORS.white80;
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
               ctx.fillText(label, endPos.x, tagY + 1);
@@ -2701,8 +2334,8 @@
           const yp = worldToScreen(dayState.bestDist, 0, SCRATCH_A);
           if (yp.x > -80 && yp.x < viewW + 80) {
             ctx.save();
-            ctx.fillStyle = "#5CC89D";
-            ctx.strokeStyle = "#173042";
+            ctx.fillStyle = COLORS.savedBest;
+            ctx.strokeStyle = OUTLINE;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.ellipse(yp.x, waterScreenY + 2, 8, 3.8, 0, 0, Math.PI * 2);
@@ -2710,13 +2343,9 @@
             ctx.stroke();
 
             ctx.font = "900 11px ui-rounded, system-ui, sans-serif";
-            const lbl = `YOU · ${dayState.bestDist.toFixed(1)}m`;
-            const tw = ctx.measureText(lbl).width;
-            ctx.fillStyle = "#DFF7EC";
-            roundRect(ctx, yp.x - tw / 2 - 6, waterScreenY - 36, tw + 12, 18, 9);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#173042";
+            const lbl = `you  ${dayState.bestDist.toFixed(1)} m`;
+            ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+            ctx.fillStyle = COLORS.white;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(lbl, yp.x, waterScreenY - 27);
@@ -2730,8 +2359,8 @@
           if (fp.x > -140 && fp.x < viewW + 140) {
             const wave = Math.sin(simTime * 4) * 3;
             ctx.save();
-            ctx.fillStyle = "#FFB830";
-            ctx.strokeStyle = "#173042";
+            ctx.fillStyle = COLORS.goldOrange;
+            ctx.strokeStyle = OUTLINE;
             ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.ellipse(fp.x, waterScreenY + 2, 11, 4.5, 0, 0, Math.PI * 2);
@@ -2745,7 +2374,7 @@
             ctx.stroke();
 
             // Gold Pennant
-            ctx.fillStyle = "#FFD23F";
+            ctx.fillStyle = COLORS.gold;
             ctx.beginPath();
             ctx.moveTo(fp.x, waterScreenY - 61);
             ctx.quadraticCurveTo(fp.x + 18, waterScreenY - 56 + wave, fp.x + 36, waterScreenY - 49 + wave * 0.5);
@@ -2756,16 +2385,9 @@
 
             // Flag label pill: "👑 u/name · 64.1m"
             ctx.font = "900 11.5px ui-rounded, system-ui, sans-serif";
-            const flagLbl = `👑 ${topHolder.name} · ${topHolder.dist.toFixed(1)}m`;
-            const tw = ctx.measureText(flagLbl).width;
-            ctx.fillStyle = "#FFF2C2";
-            ctx.strokeStyle = "#173042";
-            ctx.lineWidth = 2;
-            roundRect(ctx, fp.x - tw / 2 - 8, waterScreenY - 85, tw + 16, 20, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#173042";
+            const flagLbl = `${topHolder.name}  ${topHolder.dist.toFixed(1)} m`;
+            ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+            ctx.fillStyle = COLORS.goldHighlight;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(flagLbl, fp.x, waterScreenY - 74);
@@ -2781,10 +2403,10 @@
         if (cachedWaterH !== viewH) {
           cachedWaterH = viewH;
           cachedWaterGrad = ctx.createLinearGradient(0, viewH * 0.5 - 8, 0, viewH);
-          cachedWaterGrad.addColorStop(0, "#4CB5CC");
-          cachedWaterGrad.addColorStop(0.22, "#2F8FA8");
-          cachedWaterGrad.addColorStop(0.75, "#1E667D");
-          cachedWaterGrad.addColorStop(1, "#134759");
+          cachedWaterGrad.addColorStop(0, PAL.water[0]);
+          cachedWaterGrad.addColorStop(0.22, PAL.water[1]);
+          cachedWaterGrad.addColorStop(0.75, PAL.water[2]);
+          cachedWaterGrad.addColorStop(1, PAL.water[3]);
         }
 
         ctx.fillStyle = cachedWaterGrad;
@@ -2800,8 +2422,20 @@
         ctx.fill();
 
         // Crisp foam highlight crest along water surface
-        ctx.strokeStyle = "#E4FAFF";
-        ctx.lineWidth = 3;
+        // sun reflection column
+        {
+          const rx = viewW * 0.7 - camX * 1.2;
+          ctx.fillStyle = PAL.sun;
+          for (let k = 0; k < 9; k++) {
+            const ry = waterScreenY + 8 + k * 14;
+            const w = (34 - k * 3) * (0.7 + 0.3 * Math.sin(simTime * 1.7 + k));
+            ctx.globalAlpha = 0.34 - k * 0.03;
+            ctx.fillRect(rx - w / 2, ry, w, 2);
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.strokeStyle = COLORS.white55;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         for (let sx = 0; sx <= viewW + 14; sx += 12) {
           const wx = camX + (sx - shakeX) / pxPerM;
@@ -2813,13 +2447,13 @@
 
         // Distance Markers in water every 10m
         ctx.save();
-        ctx.font = "800 12px ui-rounded, system-ui, sans-serif";
+        ctx.font = "600 11px ui-rounded, system-ui, sans-serif";
         ctx.textAlign = "center";
         for (let m = 10; m <= 140; m += 10) {
           const p = worldToScreen(m, -0.55, SCRATCH_A);
           if (p.x < -30 || p.x > viewW + 30) continue;
-          ctx.fillStyle = "rgba(230, 250, 255, 0.45)";
-          ctx.fillRect(p.x - 1, waterScreenY + 6, 2, 8);
+          ctx.fillStyle = COLORS.white35;
+          ctx.fillRect(p.x - 0.5, waterScreenY + 6, 1, 6);
           ctx.fillText(`${m}m`, p.x, waterScreenY + 26);
         }
         ctx.restore();
@@ -2828,9 +2462,7 @@
         const shoreEdge = worldToScreen(0.4, 0, SCRATCH_A);
         if (shoreEdge.x > -40) {
           ctx.save();
-          ctx.fillStyle = "#F2DBB6";
-          ctx.strokeStyle = "#173042";
-          ctx.lineWidth = 3;
+          ctx.fillStyle = PAL.shore;
           ctx.beginPath();
           ctx.moveTo(-20, waterScreenY - 24);
           ctx.quadraticCurveTo(shoreEdge.x - 12, waterScreenY - 22, shoreEdge.x + 4, waterScreenY + 6);
@@ -2838,9 +2470,8 @@
           ctx.lineTo(-20, viewH);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
 
-          ctx.fillStyle = "#6BC073";
+          ctx.fillStyle = PAL.shoreTop;
           ctx.beginPath();
           ctx.moveTo(-20, waterScreenY - 26);
           ctx.quadraticCurveTo(shoreEdge.x - 18, waterScreenY - 24, shoreEdge.x - 8, waterScreenY - 12);
@@ -2849,14 +2480,16 @@
           ctx.fill();
 
           const tuftX = worldToScreen(-2.3, 0, SCRATCH_B).x;
-          ctx.strokeStyle = "#3E8B49";
-          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = PAL.reed;
+          ctx.lineWidth = 2;
           ctx.lineCap = "round";
+          const bend = Math.max(-1, Math.min(1, course.wind / 2.5)) * 10 + Math.sin(simTime * 2) * 1.5;
           for (let idx = 0; idx < TUFT_OFFSETS.length; idx++) {
             const ox = TUFT_OFFSETS[idx];
+            const h = 30 + (idx === 1 ? 10 : idx * 3);
             ctx.beginPath();
             ctx.moveTo(tuftX + ox, waterScreenY - 20);
-            ctx.lineTo(tuftX + ox + (idx - 1) * 4, waterScreenY - 32 - (idx === 1 ? 4 : 0));
+            ctx.quadraticCurveTo(tuftX + ox, waterScreenY - 20 - h * 0.6, tuftX + ox + bend, waterScreenY - 20 - h);
             ctx.stroke();
           }
           ctx.restore();
@@ -2880,8 +2513,8 @@
           ctx.translate(p.x, p.y + 3);
           ctx.scale(squash, 1 / squash);
 
-          ctx.fillStyle = "#5AD488";
-          ctx.strokeStyle = "#173042";
+          ctx.fillStyle = COLORS.lilyPad;
+          ctx.strokeStyle = OUTLINE;
           ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.ellipse(0, 0, rPx, rPx * 0.34, 0, 0.25, Math.PI * 2 - 0.15);
@@ -2890,17 +2523,17 @@
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = "#FF8FA3";
+          ctx.fillStyle = COLORS.petalPink;
           ctx.beginPath();
           ctx.arc(-rPx * 0.25, -rPx * 0.16, Math.max(3, Math.min(6, rPx * 0.14)), 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           if (camZoom > 0.45) {
-            ctx.fillStyle = "#173042";
+            ctx.fillStyle = COLORS.ink;
             ctx.font = "900 11px ui-rounded, system-ui, sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("+1 SKIP", 0, -rPx * 0.45 - 6);
+            
           }
           ctx.restore();
         }
@@ -2925,8 +2558,8 @@
           }
 
           // Duck body
-          ctx.fillStyle = "#FFD644";
-          ctx.strokeStyle = "#173042";
+          ctx.fillStyle = COLORS.duckBody;
+          ctx.strokeStyle = OUTLINE;
           ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.ellipse(0, -4, 16, 10, 0, 0, Math.PI * 2);
@@ -2934,28 +2567,28 @@
           ctx.stroke();
 
           // Wing
-          ctx.fillStyle = "#F5B82E";
+          ctx.fillStyle = COLORS.duckWing;
           ctx.beginPath();
           ctx.ellipse(-2, -4, 8, 5, -0.2, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           // Head
-          ctx.fillStyle = "#FFD644";
+          ctx.fillStyle = COLORS.duckBody;
           ctx.beginPath();
           ctx.arc(10, -14, 8, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           // Beak
-          ctx.fillStyle = "#FF7A3D";
+          ctx.fillStyle = COLORS.duckBeak;
           ctx.beginPath();
           ctx.ellipse(18, -13, 5.5, 3, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           // Eye (dizzy X when flipping!)
-          ctx.fillStyle = "#173042";
+          ctx.fillStyle = COLORS.ink;
           if (duck.flip > 0) {
             ctx.lineWidth = 1.8;
             ctx.beginPath();
@@ -2987,8 +2620,8 @@
           if (h > 2) {
             ctx.save();
             ctx.globalAlpha = Math.max(0, 1 - prog);
-            ctx.fillStyle = "#E8FBFF";
-            ctx.strokeStyle = "#79D3EC";
+            ctx.fillStyle = COLORS.splashWhite;
+            ctx.strokeStyle = COLORS.splashStroke;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(p.x - w, p.y + 4);
@@ -3049,8 +2682,8 @@
             const p1 = worldToScreen(stone.trail[i].x, stone.trail[i].y, SCRATCH_B);
             const t = i / len;
             ctx.strokeStyle = isGold
-              ? `rgba(255, 210, 60, ${0.25 + t * 0.65})`
-              : `rgba(255, 250, 235, ${0.2 + t * 0.55})`;
+              ? `rgba(${COLORS.goldParticleRgb}, ${0.25 + t * 0.65})`
+              : `rgba(${COLORS.creamParticleRgb}, ${0.2 + t * 0.55})`;
             ctx.lineWidth = Math.max(2, (0.3 + t * 0.7) * (isGold ? 7.5 : 6) * Math.max(0.45, camZoom));
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
@@ -3068,13 +2701,13 @@
           for (let i = 0; i < stone.skipMarks.length; i++) {
             const sx = stone.skipMarks[i];
             const mp = worldToScreen(sx, waterYAt(sx, simTime), SCRATCH_A);
-            ctx.strokeStyle = stone.skips >= 8 ? "rgba(255, 230, 120, 0.85)" : "rgba(240, 252, 255, 0.85)";
+            ctx.strokeStyle = stone.skips >= 8 ? COLORS.goldRing : COLORS.rippleRing;
             ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.ellipse(mp.x, mp.y + 2, rx, ry, 0, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.fillStyle = COLORS.waterWhite;
             ctx.beginPath();
             ctx.arc(mp.x, mp.y + 2, Math.max(2, 2.8 * Math.max(0.5, camZoom)), 0, Math.PI * 2);
             ctx.fill();
@@ -3096,22 +2729,22 @@
         if (gameState === STATE.READY) {
           ctx.save();
           ctx.rotate(-stone.rot);
-          ctx.fillStyle = "rgba(23, 48, 66, 0.16)";
+          ctx.fillStyle = COLORS.shadowOval;
           ctx.beginPath();
           ctx.ellipse(0, 24 - bob, r * 0.9, r * 0.28, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        ctx.fillStyle = stone.skips >= 8 ? "#C99A2E" : "#6C7A8C";
-        ctx.strokeStyle = "#173042";
+        ctx.fillStyle = stone.skips >= 8 ? COLORS.stoneGold : COLORS.stone;
+        ctx.strokeStyle = OUTLINE;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 1.15, r * 0.56, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = stone.skips >= 8 ? "#FFE27A" : "#9BA9BA";
+        ctx.fillStyle = stone.skips >= 8 ? COLORS.stoneGoldTop : COLORS.stoneTop;
         ctx.beginPath();
         ctx.ellipse(-r * 0.15, -r * 0.16, r * 0.62, r * 0.18, -0.1, 0, Math.PI * 2);
         ctx.fill();
@@ -3127,7 +2760,7 @@
 
           ctx.save();
           if (swipe.points.length > 1) {
-            ctx.strokeStyle = "rgba(255, 184, 48, 0.45)";
+            ctx.strokeStyle = COLORS.goldSwipe;
             ctx.lineWidth = 6;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
@@ -3149,7 +2782,7 @@
             const tipY = sp.y + Math.sin(screenAng) * len;
 
             // Subtle horizontal reference line
-            ctx.strokeStyle = "rgba(23, 48, 66, 0.22)";
+            ctx.strokeStyle = COLORS.deepBlue22;
             ctx.lineWidth = 1.5;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
@@ -3159,7 +2792,7 @@
             ctx.setLineDash([]);
 
             // Outer dark outline for contrast
-            ctx.strokeStyle = "#173042";
+            ctx.strokeStyle = OUTLINE;
             ctx.lineWidth = 8;
             ctx.lineCap = "round";
             ctx.beginPath();
@@ -3178,7 +2811,7 @@
             // Arrowhead
             const headLen = 13;
             ctx.fillStyle = aim.color;
-            ctx.strokeStyle = "#173042";
+            ctx.strokeStyle = OUTLINE;
             ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.moveTo(tipX + Math.cos(screenAng) * 5, tipY + Math.sin(screenAng) * 5);
@@ -3198,16 +2831,10 @@
             const midX = (sp.x + tipX) * 0.5;
             const midY = (sp.y + tipY) * 0.5 - 22;
             ctx.font = "900 11px ui-rounded, system-ui, sans-serif";
-            const txt = `${aim.label} · ${Math.round(aim.angleDeg)}°`;
-            const tw = ctx.measureText(txt).width;
-            ctx.fillStyle = aim.color;
-            ctx.strokeStyle = "#173042";
-            ctx.lineWidth = 2;
-            roundRect(ctx, midX - tw / 2 - 7, midY - 10, tw + 14, 20, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = aim.label === "too steep" || aim.label === "too weak" ? "#FFF9EE" : "#173042";
+            const txt = `${Math.round(aim.angleDeg)}°  ${aim.label.toLowerCase()}`;
+            ctx.font = "700 15px ui-rounded, system-ui, sans-serif";
+            ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+            ctx.fillStyle = aim.label === "PERFECT" ? COLORS.perfect : COLORS.white;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(txt, midX, midY + 1);
@@ -3234,8 +2861,8 @@
 
           if (ease > 0.05) {
             const grad = ctx.createLinearGradient(startFx, startFy, fx, fy);
-            grad.addColorStop(0, "rgba(255, 249, 238, 0)");
-            grad.addColorStop(1, "rgba(255, 184, 48, 0.92)");
+            grad.addColorStop(0, COLORS.fingerFade);
+            grad.addColorStop(1, COLORS.goldTrailGlow);
             ctx.strokeStyle = grad;
             ctx.lineWidth = 10;
             ctx.lineCap = "round";
@@ -3244,7 +2871,7 @@
             ctx.lineTo(fx, fy);
             ctx.stroke();
 
-            ctx.fillStyle = "rgba(255, 184, 48, 0.95)";
+            ctx.fillStyle = COLORS.goldTrail;
             ctx.beginPath();
             ctx.moveTo(fx + 10, fy);
             ctx.lineTo(fx - 4, fy - 7);
@@ -3253,7 +2880,7 @@
             ctx.fill();
           }
 
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+          ctx.strokeStyle = COLORS.white75;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(fx, fy, 14 + ease * 4, 0, Math.PI * 2);
@@ -3261,8 +2888,8 @@
 
           ctx.translate(fx, fy + 4);
           ctx.rotate(-0.12);
-          ctx.fillStyle = "#FFF9EE";
-          ctx.strokeStyle = "#173042";
+          ctx.fillStyle = COLORS.popupCream;
+          ctx.strokeStyle = OUTLINE;
           ctx.lineWidth = 2.6;
           ctx.lineJoin = "round";
 
@@ -3296,14 +2923,8 @@
         const bx = viewW * 0.5;
         const by = viewH * 0.72;
 
-        ctx.fillStyle = "#FFF9EE";
-        ctx.strokeStyle = "#173042";
-        ctx.lineWidth = 3;
-        roundRect(ctx, bx - tw / 2 - 20, by - 22, tw + 40, 44, 22);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#173042";
+        ctx.shadowColor = COLORS.inkShadow; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+        ctx.fillStyle = COLORS.white;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(txt, bx, by + 1);
@@ -3323,20 +2944,15 @@
           ctx.translate(p.x, p.y);
           ctx.scale(pop.scale * bounce, pop.scale * bounce);
 
-          ctx.font = "900 17px ui-rounded, system-ui, sans-serif";
-          const tw = ctx.measureText(pop.text).width;
-
-          ctx.fillStyle = pop.bg;
-          ctx.strokeStyle = "#173042";
-          ctx.lineWidth = 2.6;
-          roundRect(ctx, -tw / 2 - 12, -16, tw + 24, 32, 16);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = pop.color;
+          const isCount = /x\d+/.test(pop.text);
+          ctx.font = isCount ? "800 30px ui-rounded, system-ui, sans-serif" : "700 17px ui-rounded, system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(pop.text, 0, 1);
+          ctx.shadowColor = COLORS.inkShadowSoft;
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 1;
+          ctx.fillStyle = COLORS.white;
+          ctx.fillText(pop.text.toLowerCase(), 0, 1);
           ctx.restore();
         }
       }
@@ -3406,7 +3022,7 @@
       requestAnimationFrame(tick);
     })();
   </script>
-<div id="ctlHint" style="position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:60;background:rgba(43,33,41,.92);color:#fff;font:800 16px/1.2 ui-rounded,system-ui,sans-serif;padding:10px 18px;border-radius:999px;pointer-events:none;transition:opacity .35s;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)">👉 Swipe sideways, low and fast, to skip</div>
+<div id="ctlHint">Swipe sideways, low and fast, to skip</div>
 <script type="module">(()=>{const h=document.getElementById('ctlHint');const hide=()=>{h.style.opacity='0';};addEventListener('pointerdown',hide,{once:true});addEventListener('touchstart',hide,{once:true,passive:true});})();</script>
 </body>
 </html>
