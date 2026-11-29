@@ -23,6 +23,7 @@ import {
   sanitizeRun,
   submitRun,
   hasPlayed,
+  getRun,
 } from '../core/arcade';
 
 export const api = new Hono();
@@ -44,6 +45,7 @@ api.get('/init', async (c) => {
       getLake(d),
       hasPlayed(d, username),
     ]);
+    const bestRun = top[0] ? await getRun(d, top[0].user) : null;
     return c.json<InitResponse>({
       type: 'init',
       game: GAME_ID,
@@ -59,6 +61,7 @@ api.get('/init', async (c) => {
       streak,
       lake,
       played,
+      bestRun,
     });
   } catch (e) {
     console.error('init error', e);

@@ -1,18 +1,14 @@
+/* Hallmark: custom · Skip Stones feed card */
 @import 'tailwindcss';
-html, body { margin: 0; height: 100%; background: #fdf1df; }
-.splash { height: 100%; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
-  font-family: "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif; color: #2b2129;
-  background: linear-gradient(180deg, #fdf6e6 0%, #d9eef3 55%, #5f9fb6 100%); }
-.splash-top { display: flex; justify-content: space-between; }
-.pill { border: 2.5px solid #2b2129; border-radius: 999px; padding: 3px 12px; font-weight: 800; background: #fff; box-shadow: 0 3px 0 #2b2129; }
-.pill-soft { background: #fff3c4; }
-.splash-title { margin: 4px 0 0; font-size: 40px; line-height: 1; font-weight: 900; color: #f4b942; -webkit-text-stroke: 2px #2b2129; text-shadow: 0 4px 0 #2b2129; letter-spacing: 1px; }
-.splash-sub { margin: 0; font-size: 14px; font-weight: 700; color: #6e5a55; }
-.board { background: #fffdf9; border: 2.5px solid #2b2129; border-radius: 16px; padding: 6px 10px; box-shadow: 0 4px 0 #2b2129; }
-.row { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-weight: 800; font-size: 15px; }
-.row .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row.empty, .row.champ { color: #6e5a55; font-size: 14px; }
-.play { margin-top: auto; border: 3px solid #2b2129; border-radius: 18px; background: #3f8fa8; color: #fff; font-size: 26px; font-weight: 900; padding: 12px; box-shadow: 0 6px 0 #2b2129; cursor: pointer; }
-.play:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b2129; }
-.mine { text-align: center; font-weight: 800; font-size: 14px; }
-.keeper { align-self: flex-start; border: 2px solid #2b2129; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; background: #e9f6ee; }
+:root { --ink: #2A2F3A; --light: #FFF8F1; --shade: rgba(42,47,58,0.35); --font: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; overflow-x: clip; background: var(--ink); }
+.card { position: relative; height: 100%; overflow: hidden; font-family: var(--font); color: var(--light); }
+.lake { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.title { position: absolute; left: 18px; top: 22px; margin: 0; font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.meta { position: absolute; left: 18px; top: 74px; margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); opacity: 0.8; }
+.dist { position: absolute; transform: translateX(-60%); font-size: 30px; font-weight: 800; letter-spacing: -0.01em; text-shadow: 0 1px 4px var(--shade); white-space: nowrap; }
+.line { position: absolute; left: 18px; right: 18px; bottom: 84px; margin: 0; font-size: 16px; font-weight: 700; text-shadow: 0 1px 3px var(--shade); }
+.cta { position: absolute; left: 18px; right: 18px; bottom: 18px; height: 56px; border-radius: 28px; border: none; background: var(--light); color: var(--ink); font: 800 19px var(--font); cursor: pointer; }
+.cta:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
+.cta:active { transform: scale(0.97); }
+.cta:disabled { opacity: 0.5; }

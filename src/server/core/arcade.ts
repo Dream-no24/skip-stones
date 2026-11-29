@@ -63,7 +63,7 @@ export async function getTop(d: string, n: number): Promise<LeaderEntry[]> {
   return rows.map((r) => ({ user: r.member, score: r.score }));
 }
 
-async function getRun(d: string, user: string): Promise<GhostRun | null> {
+export async function getRun(d: string, user: string): Promise<GhostRun | null> {
   const raw = await redis.get(k.run(d, user));
   if (!raw) return null;
   try {

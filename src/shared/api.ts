@@ -32,6 +32,7 @@ export type InitResponse = {
   streak: number;
   lake: Lake;
   played: boolean; // ranked round already used today
+  bestRun: GhostRun | null; // today's #1 throw, drawn on the feed card
 };
 
 export type SubmitRequest = { score: number; data: SkipData };
