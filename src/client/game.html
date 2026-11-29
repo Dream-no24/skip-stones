@@ -1526,6 +1526,7 @@
       }
       function launchStone(power01, angleRad, angleDeg) {
         hasEverThrown = true;
+        const hintEl = document.getElementById("ctlHint"); if (hintEl) hintEl.style.opacity = "0";
         const launchSpeed = LAUNCH_BASE + power01 * LAUNCH_GAIN + Math.pow(power01, 4) * LAUNCH_TOP;
 
         // Deterministic spin noise +-5% given same inputs
