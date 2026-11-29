@@ -23,7 +23,7 @@ export async function hasPlayed(d: string, user: string): Promise<boolean> {
   return (await redis.get(k.done(d, user))) !== undefined;
 }
 
-export const MAX_DIST = 400; // meters; anything above is rejected as impossible
+export const MAX_DIST = 1000; // meters; anything above is rejected as impossible
 export const MAX_SKIPS = 60;
 
 export function sanitizeRun(score: unknown, raw: unknown): { score: number; data: SkipData } | null {
