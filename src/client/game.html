@@ -404,7 +404,7 @@
       /* =========================================================
          0. DEVVIT DAILY BRIDGE (OPTIONAL IN STANDALONE)
          ========================================================= */
-      const B = window.DailyBridge ? await window.DailyBridge.init().catch(() => null) : null;
+      const B = window.DailyBridge ? await Promise.race([window.DailyBridge.init().catch(() => null), new Promise((res) => setTimeout(() => res(null), 6000))]) : null;
 
       function formatUser(u) {
         const clean = String(u || "redditor").trim().replace(/^u\//i, "");
