@@ -103,7 +103,12 @@ function Splash() {
     ? `${lakeNo}, best ${Math.round(best)} m, ${players} ${players === 1 ? 'player' : 'players'}`
     : `${lakeNo}, no stones yet`;
   const isMe = Boolean(d && bestUser && d.username === bestUser);
-  const line = !d ? '' : best <= 0 ? 'Be the first to skip today.' : isMe ? 'You lead today. Hold it?' : `Pass u/${bestUser}?`;
+  const ord = (n: number) => { const v = n % 100; return n + (['th', 'st', 'nd', 'rd'][(v - 20) % 10] || ['th', 'st', 'nd', 'rd'][v] || 'th'); };
+  const streak = d?.streak ?? 0;
+  const played = Boolean(d?.played);
+  const base = !d ? '' : best <= 0 ? 'Be the first to skip today.' : isMe ? 'You lead today. Hold it?' : `Pass u/${bestUser}?`;
+  const line = played && d?.rank ? `You are ${ord(d.rank)} of ${players} today.` : base;
+  const sub = !d ? '' : played ? (streak > 1 ? `${streak}-day streak. New lake tomorrow.` : 'New lake tomorrow.') : streak > 0 ? `Your ${streak}-day streak is waiting.` : '';
 
   return (
     <div className="card">
@@ -111,7 +116,7 @@ function Splash() {
       <h1 className="title">{GAME_TITLE}</h1>
       <p className="meta">{meta}</p>
       {flag && <div className="dist" style={{ left: flag.x, top: flag.y + 12 }}>{Math.round(best)} m</div>}
-      <p className="line">{line}</p>
+      <p className="line">{line}{sub && <><br /><span style={{ opacity: 0.85, fontWeight: 600 }}>{sub}</span></>}</p>
       <button className="cta" onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>Throw</button>
     </div>
   );
