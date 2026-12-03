@@ -20,7 +20,7 @@ Play it: https://www.reddit.com/r/SkipStonesGame/
 ## The lake is shared
 - Other players' skip paths, ripple marks and resting stones (with names) are drawn on your lake as ghosts, so you can see who you pass.
 - The feed card shows today's lake number, the best distance, how many people played, and today's best throw drawn on the water.
-- **Lake Keeper**: today's #1 picks tomorrow's lake: Calm, Windy or Duck party. Yesterday's #1 gets a flair; daily streaks; one tap posts your result as a comment.
+- **Lake Keeper**: today's #1 picks tomorrow's lake: Calm, Windy or Duck party. Yesterday's #1 gets a flair; daily streaks; one tap posts your result as a reply under the day's pinned comment.
 
 ## Daily content
 A scheduler posts a new lake every day at 00:05 UTC (moderators can also post it from the subreddit menu). The layout comes from the date and the keeper's pick, so everyone plays the same lake.
