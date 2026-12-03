@@ -1873,7 +1873,7 @@
         const touch = e.pointerType === "touch" || e.pointerType === "pen";
         const queued = e.timeStamp ? Math.max(0, Math.min(0.12, (performance.now() - e.timeStamp) / 1000)) : 0;
         window.__lastInputLag = { touch, queued: +queued.toFixed(3) };
-        return (touch ? 0.05 : 0.02) + queued;
+        return (touch ? 0.08 : 0.04) + queued;
       }
       function onFlightTap(e) {
         const f = activeFish();
@@ -1906,7 +1906,10 @@
       function judgeFish(f, lag) {
         if (lag === undefined) lag = TOUCH_LAG;
         // judge on the needle the player saw when the finger landed (pointerdown, minus touch lag); freeze it there
-        const n = gaugeNeedle(Math.max(0, f.wt - (window.__noLag ? 0 : lag)), f), d = Math.abs(n - 0.5);
+        // the finger may have landed anywhere between "just now" and `lag` ago (screen, touch and queue delay are only estimates):
+        // give the player the best needle position in that span, so what they saw in the green counts
+        let n = gaugeNeedle(f.wt, f), d = Math.abs(n - 0.5);
+        if (!window.__noLag) for (let t = Math.max(0, f.wt - lag); t < f.wt; t += 0.002) { const m = gaugeNeedle(t, f), dm = Math.abs(m - 0.5); if (dm < d) { d = dm; n = m; } }
         f.needle = n; f.resT = 0;
         f.grade = d <= greenHalf(f) ? "PERFECT" : d <= G_YELLOW ? "GOOD" : "MISS";
         if (!gaugeDemoDone) { gaugeDemoDone = true; try { localStorage.setItem("skipstones_gaugedemo", "1"); } catch (_) {} }
