@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { context, reddit } from '@devvit/web/server';
+import { context, reddit, redis } from '@devvit/web/server';
 import {
   GAME_ID,
   dayNumber,
@@ -86,6 +86,24 @@ api.post('/submit', async (c) => {
   }
 });
 
+async function ensureScoreThread(postId: string): Promise<string> {
+  const key = `g:${GAME_ID}:scorethread:${postId}`;
+  const have = await redis.get(key);
+  if (have) return have;
+  const c = await reddit.submitComment({
+    id: postId as `t3_${string}`,
+    text: 'Post your result as a reply to this comment. Which lake did you get, and did the fish behave?',
+    runAs: 'APP',
+  });
+  try {
+    await c.distinguish(true);
+  } catch (e) {
+    console.error('sticky error', e);
+  }
+  await redis.set(key, c.id);
+  return c.id;
+}
+
 api.post('/comment', async (c) => {
   try {
     const { postId } = context;
@@ -93,7 +111,14 @@ api.post('/comment', async (c) => {
     const body = await c.req.json<CommentRequest>();
     const text = String(body.text ?? '').slice(0, 400);
     if (!text) return c.json(err('empty'), 400);
-    await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+    // Scores go in as replies under one pinned app comment (Devvit Rules), falling back to the post itself.
+    let parent = postId as string;
+    try {
+      parent = await ensureScoreThread(postId);
+    } catch (e) {
+      console.error('score thread error', e);
+    }
+    await reddit.submitComment({ id: parent as `t1_${string}`, text, runAs: 'USER' });
     return c.json<CommentResponse>({ type: 'comment', ok: true });
   } catch (e) {
     console.error('comment error', e);
