@@ -559,8 +559,8 @@
         const extras = [];
         // Endless lake: everything keeps coming, denser (and richer) the further you go
         const LAKE_END = 2000;
-        const padGap0 = lakeVariant === 0 ? 26 : lakeVariant === 1 ? 40 : 55;
-        const duckGap0 = lakeVariant === 2 ? 24 : lakeVariant === 1 ? 55 : 70;
+        const padGap0 = lakeVariant === 0 ? 26 : lakeVariant === 1 ? 36 : 32; // every lake keeps plenty of lily pads (the long-run joy)
+        const duckGap0 = lakeVariant === 2 ? 40 : lakeVariant === 1 ? 55 : 70;
         for (let x = 14 + rng() * 10; x < LAKE_END; x += Math.max(12, padGap0 * (1 - Math.min(0.45, x / 900))) * (0.7 + rng() * 0.6))
           pads.push({ x: +x.toFixed(1), radius: 2.1, bobPhase: rng() * 6.28, bounceAnim: 0 });
         for (let x = 22 + rng() * 14; x < LAKE_END; x += Math.max(14, duckGap0 * (1 - Math.min(0.45, x / 900))) * (0.7 + rng() * 0.6)) {
@@ -1755,8 +1755,8 @@
               duck.hit = true;
               duck.startle = 1.0;
               duck.flip = 1.0;
-              // Bonk off the duck's head: funny, costs speed, run continues
-              stone.vx *= 0.93;
+              // Bonk off the duck's head: funny, keeps the stone's speed (no penalty), run continues
+              stone.vx *= 0.99;
               stone.vy = 3.2;
               stone.y = Math.max(stone.y, 0.5);
               stone.skips += 1;
@@ -1764,9 +1764,8 @@
               SFX.duckQuack();
               haptic([35, 30, 45]);
               triggerShake(9);
-              triggerSlowMo(0.22, 0.4);
+              triggerSlowMo(0.1, 0.6);
               spawnParticles(duck.x, 0.65, 16, "feather");
-              hitStop();
               updateLiveHUD();
               continue;
             }
