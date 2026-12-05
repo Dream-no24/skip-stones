@@ -22,6 +22,7 @@ export type InitResponse = {
   game: string;
   dateKey: string; // YYYY-MM-DD (UTC)
   dayNum: number;
+  postDay?: number; // day number of the post being viewed (older posts)
   username: string;
   best: number;
   rank: number | null;

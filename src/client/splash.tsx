@@ -103,6 +103,7 @@ function Splash() {
     ? `${lakeNo}, best ${Math.round(best)} m, ${players} ${players === 1 ? 'player' : 'players'}`
     : `${lakeNo}, no stones yet`;
   const isMe = Boolean(d && bestUser && d.username === bestUser);
+  const isOld = Boolean(d && d.postDay && d.postDay !== d.dayNum);
   const ord = (n: number) => { const v = n % 100; return n + (['th', 'st', 'nd', 'rd'][(v - 20) % 10] || ['th', 'st', 'nd', 'rd'][v] || 'th'); };
   const streak = d?.streak ?? 0;
   const played = Boolean(d?.played);
@@ -116,6 +117,7 @@ function Splash() {
       <h1 className="title">{GAME_TITLE}</h1>
       <p className="meta">{meta}</p>
       {flag && <div className="dist" style={{ left: flag.x, top: flag.y + 12 }}>{Math.round(best)} m</div>}
+      {isOld && d && <p className="line" style={{ bottom: 150, opacity: 0.85, fontSize: 14 }}>{`This is post #${d.postDay}. You will throw on today's lake #${d.dayNum}.`}</p>}
       <p className="line">{line}{sub && <><br /><span style={{ opacity: 0.85, fontWeight: 600 }}>{sub}</span></>}</p>
       <button className="cta" onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>Throw</button>
     </div>

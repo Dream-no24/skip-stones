@@ -51,6 +51,7 @@ api.get('/init', async (c) => {
       game: GAME_ID,
       dateKey: d,
       dayNum: dayNumber(d),
+      postDay: Number((context.postData as { day?: number } | undefined)?.day) || undefined,
       username,
       best,
       rank,
