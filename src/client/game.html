@@ -1872,7 +1872,7 @@
         const touch = e.pointerType === "touch" || e.pointerType === "pen";
         const queued = e.timeStamp ? Math.max(0, Math.min(0.12, (performance.now() - e.timeStamp) / 1000)) : 0;
         window.__lastInputLag = { touch, queued: +queued.toFixed(3) };
-        return (touch ? 0.08 : 0.04) + queued;
+        return (touch ? 0.13 : 0.04) + queued;
       }
       function onFlightTap(e) {
         const f = activeFish();
