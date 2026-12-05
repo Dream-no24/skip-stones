@@ -117,7 +117,7 @@ function Splash() {
       <h1 className="title">{GAME_TITLE}</h1>
       <p className="meta">{meta}</p>
       {flag && <div className="dist" style={{ left: flag.x, top: flag.y + 12 }}>{Math.round(best)} m</div>}
-      {isOld && d && <p className="line" style={{ bottom: 150, opacity: 0.85, fontSize: 14 }}>{`This is post #${d.postDay}. You will throw on today's lake #${d.dayNum}.`}</p>}
+      {isOld && d && <p className="line" style={{ top: 98, bottom: 'auto', opacity: 0.85, fontSize: 14, color: 'var(--ink)' }}>{`This is post #${d.postDay}. You will throw on today's lake #${d.dayNum}.`}</p>}
       <p className="line">{line}{sub && <><br /><span style={{ opacity: 0.85, fontWeight: 600 }}>{sub}</span></>}</p>
       <button className="cta" onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>Throw</button>
     </div>
