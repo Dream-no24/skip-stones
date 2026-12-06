@@ -569,7 +569,7 @@
             patrolAmp: duckPatrol ? 1.5 + rng() * 1.9 : 0, patrolSpeed: duckPatrol ? 0.9 + rng() * 0.85 : 0, patrolPhase: rng() * 6.28, startle: 0, flip: 0, hit: false });
         }
         let fishIdx = 0;
-        for (let fx = 62 + rng() * 12; fx < LAKE_END; fx += 85 + rng() * 35)
+        for (let fx = 66 + rng() * 12; fx < LAKE_END; fx += 92 + rng() * 32)
           extras.push({ type: "fishT", x: +fx.toFixed(1), r: 0, state: "wait", t: 0, wt: 0, grade: "", idx: fishIdx++ });
         // hazards after 150 m: rocks and weed beds slow you down; logs past 200 m give a big push
         for (let hx = 150 + rng() * 15; hx < LAKE_END; hx += Math.max(26, 60 * (1 - Math.min(0.5, (hx - 150) / 700))) * (0.7 + rng() * 0.6))
@@ -1051,12 +1051,12 @@
       // Flat, real-looking skips: low hops; tiny 'ta-ta-tak' hops at the end before the plunk
       const TAIL_MIN_VX = 3.6;
       const TAIL_MIN_VY = 0.5;
-      const HOP_K = 0.088;
-      const LAUNCH_BASE = 10;
-      const LAUNCH_GAIN = 34;
-      const LAUNCH_TOP = 12; // max 56 m/s: snappy punchy launch
-      const POWER_CURVE = 0.92;
-      const LAUNCH_VY_SCALE = 0.72; // touches water around ~30-38m, skips 2-3x before first fish
+      const HOP_K = 0.092;
+      const LAUNCH_BASE = 11;
+      const LAUNCH_GAIN = 36;
+      const LAUNCH_TOP = 13; // max 60 m/s: brisk & snappy launch
+      const POWER_CURVE = 0.88;
+      const LAUNCH_VY_SCALE = 0.66; // flat sidearm release: hits water ~35-39m and skips 2-4x before first fish
       const swipe = {
         active: false,
         pointerId: null,
@@ -1761,9 +1761,9 @@
               duck.hit = true;
               duck.startle = 1.0;
               duck.flip = 1.0;
-              // Bonk off the duck's head: funny, light slowdown, run continues
-              stone.vx *= 0.96;
-              stone.vy = 3.2;
+              // Bonk off the duck's head: funny, tiny bump, run continues
+              stone.vx *= 0.98;
+              stone.vy = 3.3;
               stone.y = Math.max(stone.y, 0.5);
               stone.skips += 1;
               stone.skipMarks.push(stone.x);
@@ -1939,11 +1939,11 @@
         if (!stone.held) return;
         const big = f.grade === "PERFECT";
         const idx = f.idx || 0;
-        const maxV = big ? Math.max(28, 46 - 1.5 * idx) : Math.max(22, 36 - 1.2 * idx);
-        const add = big ? Math.max(7, 15 - 0.6 * idx) : Math.max(2, 5 - 0.3 * idx);
+        const maxV = big ? Math.max(28, 49 - 1.8 * idx) : Math.max(24, 38 - 1.2 * idx);
+        const add = big ? Math.max(7, 16 - 0.7 * idx) : Math.max(2, 6 - 0.3 * idx);
         stone.x = f.sx; stone.y = f.sy;
-        stone.vx = Math.max(stone.held.vx + (big ? 5 : 1.5), Math.min(maxV, stone.held.vx + add));
-        stone.vy = big ? 7.4 : 5.4;
+        stone.vx = Math.max(stone.held.vx + (big ? 6 : 2), Math.min(maxV, stone.held.vx + add));
+        stone.vy = big ? 7.6 : 5.6;
         // show what the slap gave you: the airborne leap it creates
         const leap = Math.round(stone.vx * (2 * stone.vy / GRAVITY));
         f.gain = leap; f.resT = Math.min(f.resT || 0, 0.15); // keep the result on screen a bit longer
@@ -2085,8 +2085,8 @@
             pad.bounceAnim = 1.0;
             stone.y = surfY + 0.06;
             stone.skips += 1;
-            stone.vx = stone.vx * 1.05;
-            stone.vy = Math.min(4.0, Math.max(2.6, Math.abs(stone.vy) * 0.58 + 1.1));
+            stone.vx = stone.vx * 1.06;
+            stone.vy = Math.min(4.1, Math.max(2.6, Math.abs(stone.vy) * 0.6 + 1.1));
             stone.skipMarks.push(stone.x);
 
             SFX.lilyBoing();
@@ -2111,7 +2111,7 @@
           stone.skips += 1;
           stone.y = surfY + 0.03;
 
-          const retention = Math.min(0.92, (0.795 + 0.11 * Math.pow(q, 1.4)) * (1 + stone.spinNoise * 0.3));
+          const retention = Math.min(0.926, (0.808 + 0.105 * Math.pow(q, 1.4)) * (1 + stone.spinNoise * 0.3));
           stone.vx *= retention;
           stone.vy = Math.max(TAIL_MIN_VY, stone.vx * (HOP_K + 0.045 * q));
           stone.skipMarks.push(stone.x);
@@ -3673,7 +3673,7 @@
               if (y <= 0 && vy < 0) {
                 if (steep) break;
                 hops++;
-                vx *= Math.min(0.92, 0.795 + 0.11 * Math.pow(q, 1.4));
+                vx *= Math.min(0.926, 0.808 + 0.105 * Math.pow(q, 1.4));
                 vy = Math.max(TAIL_MIN_VY, vx * (HOP_K + 0.045 * q));
                 y = 0.01;
               }
