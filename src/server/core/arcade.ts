@@ -23,8 +23,8 @@ export async function hasPlayed(d: string, user: string): Promise<boolean> {
   return (await redis.get(k.done(d, user))) !== undefined;
 }
 
-export const MAX_DIST = 1000; // meters; anything above is rejected as impossible
-export const MAX_SKIPS = 60;
+export const MAX_DIST = 5000; // meters; lake runs past 2000m so allow long chained runs
+export const MAX_SKIPS = 200;
 
 export function sanitizeRun(score: unknown, raw: unknown): { score: number; data: SkipData } | null {
   if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > MAX_DIST) return null;
@@ -35,9 +35,10 @@ export function sanitizeRun(score: unknown, raw: unknown): { score: number; data
   const xs: number[] = [];
   let prev = -1;
   for (const v of r.skipXs) {
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < prev || v > score + 0.5) return null;
-    xs.push(Math.round(v * 10) / 10);
-    prev = v;
+    const rounded = typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 10) / 10 : NaN;
+    if (!Number.isFinite(rounded) || rounded < prev || rounded > score + 0.5) return null;
+    xs.push(rounded);
+    prev = rounded;
   }
   return { score: Math.round(score * 10) / 10, data: { skips: r.skips, skipXs: xs } };
 }
