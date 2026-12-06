@@ -559,9 +559,9 @@
         const extras = [];
         // Endless lake: everything keeps coming, denser (and richer) the further you go
         const LAKE_END = 2000;
-        const padGap0 = lakeVariant === 0 ? 26 : lakeVariant === 1 ? 36 : 32; // every lake keeps plenty of lily pads (the long-run joy)
+        const padGap0 = lakeVariant === 0 ? 34 : lakeVariant === 1 ? 44 : 40;
         const duckGap0 = lakeVariant === 2 ? 40 : lakeVariant === 1 ? 55 : 70;
-        for (let x = 14 + rng() * 10; x < LAKE_END; x += Math.max(12, padGap0 * (1 - Math.min(0.45, x / 900))) * (0.7 + rng() * 0.6))
+        for (let x = 14 + rng() * 10; x < LAKE_END; x += Math.max(18, padGap0 * (1 - Math.min(0.2, x / 900))) * (0.7 + rng() * 0.6))
           pads.push({ x: +x.toFixed(1), radius: 2.1, bobPhase: rng() * 6.28, bounceAnim: 0 });
         for (let x = 22 + rng() * 14; x < LAKE_END; x += Math.max(14, duckGap0 * (1 - Math.min(0.45, x / 900))) * (0.7 + rng() * 0.6)) {
           const dx = +x.toFixed(1);
@@ -569,7 +569,7 @@
             patrolAmp: duckPatrol ? 1.5 + rng() * 1.9 : 0, patrolSpeed: duckPatrol ? 0.9 + rng() * 0.85 : 0, patrolPhase: rng() * 6.28, startle: 0, flip: 0, hit: false });
         }
         let fishIdx = 0;
-        for (let fx = 75 + rng() * 13; fx < LAKE_END; fx += 85 + rng() * 35)
+        for (let fx = 55 + rng() * 10; fx < LAKE_END; fx += 75 + rng() * 30)
           extras.push({ type: "fishT", x: +fx.toFixed(1), r: 0, state: "wait", t: 0, wt: 0, grade: "", idx: fishIdx++ });
         // hazards after 150 m: rocks and weed beds slow you down; logs past 200 m give a big push
         for (let hx = 150 + rng() * 15; hx < LAKE_END; hx += Math.max(26, 60 * (1 - Math.min(0.5, (hx - 150) / 700))) * (0.7 + rng() * 0.6))
@@ -1051,12 +1051,12 @@
       // Flat, real-looking skips: low hops; tiny 'ta-ta-tak' hops at the end before the plunk
       const TAIL_MIN_VX = 3.6;
       const TAIL_MIN_VY = 0.5;
-      const HOP_K = 0.072;
-      const LAUNCH_BASE = 11;
-      const LAUNCH_GAIN = 36;
-      const LAUNCH_TOP = 11; // extra kick near a full pull
-      const POWER_CURVE = 0.85; // snappy response on medium-strong pulls too
-      const LAUNCH_VY_SCALE = 0.62; // flatter sidearm release so it hits water fast and skips crisply
+      const HOP_K = 0.068;
+      const LAUNCH_BASE = 10;
+      const LAUNCH_GAIN = 32;
+      const LAUNCH_TOP = 10; // max 52 m/s: crisp flat launch
+      const POWER_CURVE = 0.90;
+      const LAUNCH_VY_SCALE = 0.58; // low sidearm release: hits water by ~22m and skips crisply before fish 1
       const swipe = {
         active: false,
         pointerId: null,
@@ -1508,7 +1508,12 @@
           simTime = 0; for (const e of course.extras) { e.hit = false; e.act = 0; if (e.type === 'fishT') { e.state = 'wait'; e.t = 0; e.wt = 0; e.resT = undefined; e.simErr = undefined; } stone.held = null; } for (const pd of course.pads) pd.hit = false; for (const d of course.ducks) { d.hit = false; d.flip = 0; d.startle = 0; if (d.baseX !== undefined) d.x = d.baseX; }
           launchStone(power01, angleDeg * Math.PI / 180, angleDeg);
           let n = 0;
-          while (!stone.sunk && n < 60000) { fishClock(FIXED_DT / timeScale); stepPhysics(FIXED_DT); n++; }
+          while (!stone.sunk && n < 60000) {
+            const realStep = Math.min(1 / 60, FIXED_DT / Math.max(0.01, timeScale));
+            fishClock(realStep);
+            stepPhysics(realStep * timeScale);
+            n++;
+          }
           window.__lastFishMet = course.extras.filter((e) => e.type === 'fishT' && e.state !== 'wait').length;
           const r = { dist: +stone.x.toFixed(1), skips: stone.skips };
           return r;
@@ -1756,9 +1761,9 @@
               duck.hit = true;
               duck.startle = 1.0;
               duck.flip = 1.0;
-              // Bonk off the duck's head: funny, keeps momentum, run continues crisply
-              stone.vx *= 1.01;
-              stone.vy = 3.4;
+              // Bonk off the duck's head: funny, costs a bit of speed, run continues
+              stone.vx *= 0.90;
+              stone.vy = 3.0;
               stone.y = Math.max(stone.y, 0.5);
               stone.skips += 1;
               stone.skipMarks.push(stone.x);
@@ -1870,21 +1875,21 @@
       function inputLag(e) {
         if (!e) return TOUCH_LAG;
         const touch = e.pointerType === "touch" || e.pointerType === "pen";
-        const queued = e.timeStamp ? Math.max(0, Math.min(0.05, (performance.now() - e.timeStamp) / 1000)) : 0;
+        const queued = e.timeStamp ? Math.max(0, Math.min(0.035, (performance.now() - e.timeStamp) / 1000)) : 0;
         window.__lastInputLag = { touch, queued: +queued.toFixed(3) };
-        return (touch ? 0.065 : 0.03) + queued;
+        return (touch ? 0.045 : 0.02) + queued;
       }
       function onFlightTap(e) {
         const f = activeFish();
         if (f) { judgeFish(f, inputLag(e)); return; }
       }
       // Gauge: needle sweeps left-right (one round trip per real second); green = PERFECT, yellow = GOOD
-      const GAUGE_PERIOD = 1.1, TOUCH_LAG = 0.03; // touch latency compensation (s)
+      const GAUGE_PERIOD = 1.0, TOUCH_LAG = 0.02; // touch latency compensation (s)
       function gaugeNeedle(wt, f) { const q = ((Math.max(0, wt) / (f ? gaugePeriod(f) : GAUGE_PERIOD)) % 1) * 2; return q < 1 ? q : 2 - q; }
-      const G_YELLOW = 0.24; // half-widths
-      function greenHalf(f) { const i = (f && f.idx) || 0; return i < 3 ? [0.095, 0.065, 0.05][i] : Math.max(0.035, 0.05 - 0.004 * (i - 2)); } // 19% / 13% / 10% ... down to 7%
-      function gaugePeriod(f) { const i = (f && f.idx) || 0; return i === 0 ? 1.2 : Math.max(0.78, 1.08 - 0.07 * i); } // faster each fish without making touch easier
-      const GAUGE_WIN = 2.9; // real seconds the window stays open
+      const G_YELLOW = 0.16; // half-widths
+      function greenHalf(f) { const i = (f && f.idx) || 0; return i < 3 ? [0.065, 0.05, 0.04][i] : Math.max(0.025, 0.04 - 0.004 * (i - 2)); } // 13% / 10% / 8% ... down to 5%
+      function gaugePeriod(f) { const i = (f && f.idx) || 0; return i === 0 ? 1.05 : Math.max(0.68, 0.96 - 0.06 * i); } // faster each fish
+      const GAUGE_WIN = 2.2; // real seconds the window stays open
       const SLAP_IMPACT = 0.56, SLAP_END = 1.05; // real seconds
       let gaugeDemoDone = false;
       try { gaugeDemoDone = localStorage.getItem("skipstones_gaugedemo") === "1"; } catch (_) {}
@@ -1933,10 +1938,12 @@
         f.hit = true;
         if (!stone.held) return;
         const big = f.grade === "PERFECT";
-        const k = 1 + 0.15 * Math.min(8, f.idx || 0); // fish further out hit harder
+        const idx = f.idx || 0;
+        const maxV = big ? Math.max(22, 44 - 2.0 * idx) : Math.max(20, 34 - 1.5 * idx);
+        const add = big ? Math.max(6, 15 - 0.8 * idx) : Math.max(2, 5 - 0.4 * idx);
         stone.x = f.sx; stone.y = f.sy;
-        stone.vx = big ? Math.max(stone.held.vx + 10, Math.min(52, stone.held.vx * 1.25 + 6 * k)) : stone.held.vx * 1.08 + 2.0;
-        stone.vy = big ? 7.0 : 5.2;
+        stone.vx = Math.max(stone.held.vx + (big ? 4 : 1), Math.min(maxV, stone.held.vx + add));
+        stone.vy = big ? 6.4 : 4.8;
         // show what the slap gave you: the airborne leap it creates
         const leap = Math.round(stone.vx * (2 * stone.vy / GRAVITY));
         f.gain = leap; f.resT = Math.min(f.resT || 0, 0.15); // keep the result on screen a bit longer
@@ -2034,7 +2041,7 @@
           }
           if (e.type === "log") {
             e.anim = 1; stone.skips += 1; stone.y = surfY + 0.05;
-            stone.vx *= 1.05; stone.vy = Math.max(0.9, Math.abs(stone.vy) * 0.5);
+            stone.vx *= 1.01; stone.vy = Math.max(0.9, Math.abs(stone.vy) * 0.5);
             stone.skipMarks.push(stone.x); SFX.skipPlip(stone.skips); haptic(14); triggerShake(3); hitStop();
             
             updateLiveHUD(); return;
@@ -2078,8 +2085,8 @@
             pad.bounceAnim = 1.0;
             stone.y = surfY + 0.06;
             stone.skips += 1;
-            stone.vx = stone.vx * 1.07;
-            stone.vy = Math.min(4.0, Math.max(2.6, Math.abs(stone.vy) * 0.55 + 1.2));
+            stone.vx = stone.vx * 1.03;
+            stone.vy = Math.min(3.8, Math.max(2.5, Math.abs(stone.vy) * 0.55 + 1.1));
             stone.skipMarks.push(stone.x);
 
             SFX.lilyBoing();
@@ -2104,9 +2111,9 @@
           stone.skips += 1;
           stone.y = surfY + 0.03;
 
-          const retention = Math.min(0.92, (0.795 + 0.105 * Math.pow(q, 1.4)) * (1 + stone.spinNoise * 0.3));
+          const retention = Math.min(0.92, (0.80 + 0.105 * Math.pow(q, 1.4)) * (1 + stone.spinNoise * 0.3));
           stone.vx *= retention;
-          stone.vy = Math.max(TAIL_MIN_VY, stone.vx * (HOP_K + 0.04 * q));
+          stone.vy = Math.max(TAIL_MIN_VY, stone.vx * (HOP_K + 0.036 * q));
           stone.skipMarks.push(stone.x);
 
           SFX.skipPlip(stone.skips);
@@ -3666,8 +3673,8 @@
               if (y <= 0 && vy < 0) {
                 if (steep) break;
                 hops++;
-                vx *= Math.min(0.92, 0.795 + 0.105 * Math.pow(q, 1.4));
-                vy = Math.max(TAIL_MIN_VY, vx * (HOP_K + 0.04 * q));
+                vx *= Math.min(0.92, 0.80 + 0.105 * Math.pow(q, 1.4));
+                vy = Math.max(TAIL_MIN_VY, vx * (HOP_K + 0.036 * q));
                 y = 0.01;
               }
             }
