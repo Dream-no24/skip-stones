@@ -34,7 +34,7 @@ api.get('/init', async (c) => {
   try {
     const d = utcDateKey();
     const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
-    const [best, rank, players, top, ghosts, yesterdayChamp, streak, lake, played] = await Promise.all([
+    const [best, rank, players, top, ghosts, yesterdayChamp, streak, lake, played, myRun] = await Promise.all([
       getBest(d, username),
       getRank(d, username),
       getPlayers(d),
@@ -44,6 +44,7 @@ api.get('/init', async (c) => {
       getStreak(username, d),
       getLake(d),
       hasPlayed(d, username),
+      getRun(d, username),
     ]);
     const bestRun = top[0] ? await getRun(d, top[0].user) : null;
     return c.json<InitResponse>({
@@ -54,6 +55,7 @@ api.get('/init', async (c) => {
       postDay: Number((context.postData as { day?: number } | undefined)?.day) || undefined,
       username,
       best,
+      mySkips: myRun?.data?.skips ?? 0,
       rank,
       players,
       top,

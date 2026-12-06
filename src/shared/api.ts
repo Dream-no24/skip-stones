@@ -25,6 +25,7 @@ export type InitResponse = {
   postDay?: number; // day number of the post being viewed (older posts)
   username: string;
   best: number;
+  mySkips?: number;
   rank: number | null;
   players: number;
   top: LeaderEntry[];

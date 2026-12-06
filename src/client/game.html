@@ -502,11 +502,16 @@
       const RANKED_KEY = "skipstones_ranked_" + dateStr;
       let rankedSummary = null; // { dist, rank, players }
       try { rankedSummary = JSON.parse(localStorage.getItem(RANKED_KEY) || "null"); } catch (_) {}
-      if (B && B.played) rankedSummary = { dist: Number(B.best) || 0, rank: Number(B.rank) || 0, players: Number(B.players) || 0 };
+      if (B && B.played) rankedSummary = {
+        dist: Number(B.best) || 0,
+        skips: Number(B.mySkips) || (rankedSummary && Number(rankedSummary.skips)) || 0,
+        rank: Number(B.rank) || 0,
+        players: Number(B.players) || 0,
+      };
       try { practice = B ? Boolean(B.played) : localStorage.getItem(PLAYED_KEY) === "1"; } catch (_) {}
       if (B) {
         dayState.bestDist = Number(B.best) || 0;
-        dayState.bestSkips = 0;
+        dayState.bestSkips = Number(B.mySkips) || 0;
         dayState.stoneCounter = (Number(B.players) || 0) + 1;
       }
 
@@ -2294,7 +2299,7 @@
 
       let lastRoundBest = {
         dist: rankedSummary ? Number(rankedSummary.dist) || 0 : 0,
-        skips: 0,
+        skips: rankedSummary ? Number(rankedSummary.skips) || 0 : 0,
         rank: rankedSummary ? Number(rankedSummary.rank) || 1 : 1,
         players: rankedSummary ? Number(rankedSummary.players) || 1 : 1,
         skipXs: [],
@@ -2379,7 +2384,7 @@
         const streak = bridgeRes && bridgeRes.streak ? Number(bridgeRes.streak) : 0;
 
         if (!submitFailed) {
-          rankedSummary = { dist: best.dist, rank: myRank, players: totalPlayers };
+          rankedSummary = { dist: best.dist, skips: best.skips, rank: myRank, players: totalPlayers };
           try { localStorage.setItem(RANKED_KEY, JSON.stringify(rankedSummary)); } catch (_) {}
         }
         lastRoundBest = {
@@ -2450,6 +2455,18 @@
         const localRank = board.findIndex((r) => r.isMe) + 1;
         const rRank = rankedSummary && rankedSummary.rank ? Number(rankedSummary.rank) : (latestBoardSnapshot ? latestBoardSnapshot.myRank : localRank);
         const rPlayers = rankedSummary && rankedSummary.players ? Number(rankedSummary.players) : board.length;
+        const rSkips = rankedSummary && rankedSummary.skips ? Number(rankedSummary.skips) : (dayState.bestSkips || 0);
+        if (rDist > 0) {
+          lastRoundBest = {
+            dist: rDist,
+            skips: rSkips || lastRoundBest.skips || 0,
+            rank: rRank || 1,
+            players: rPlayers || 1,
+            skipXs: lastRoundBest.skipXs || [],
+          };
+        } else {
+          lastRoundBest = { dist: t.dist, skips: t.skips, rank: 1, players: 1, skipXs: t.skipXs || [] };
+        }
         renderMiniBoard(board, rRank, rDist);
 
         document.getElementById("resDistance").textContent = `${t.dist.toFixed(1)} m`;
@@ -2503,22 +2520,32 @@
         setTimeout(() => t.classList.remove("show"), 1900);
       }
 
-      document.getElementById("shareBtn").addEventListener("click", async () => {
+      const shareBtnEl = document.getElementById("shareBtn");
+      shareBtnEl.addEventListener("click", async () => {
         SFX.unlock();
-        const drops = "💧".repeat(Math.min(10, Math.max(1, lastRoundBest.skips)));
+        if (shareBtnEl.disabled) return;
+        const drops = "💧".repeat(Math.min(10, Math.max(1, lastRoundBest.skips || 1)));
         const flare = lastRoundBest.skips >= 8 ? "🔥" : lastRoundBest.skips >= 5 ? "✨" : "";
         const emojiPath = `🪨${drops}${flare}🌊`;
+        const skipPart = lastRoundBest.skips > 0 || lastRoundBest.dist === 0 ? ` · ${lastRoundBest.skips} skips` : "";
         const shareText = [
-          `🪨 Skip Stones #${dayNum} (${dateStr}) · ${lastRoundBest.dist.toFixed(1)}m · ${lastRoundBest.skips} skips (#${lastRoundBest.rank} of ${lastRoundBest.players})`,
+          `🪨 Skip Stones #${dayNum} (${dateStr}) · ${lastRoundBest.dist.toFixed(1)}m${skipPart} (#${lastRoundBest.rank} of ${lastRoundBest.players})`,
           emojiPath,
         ].join("\n");
 
         if (B && window.DailyBridge && typeof window.DailyBridge.comment === "function") {
+          shareBtnEl.disabled = true;
+          shareBtnEl.textContent = "Posting…";
           try {
-            await window.DailyBridge.comment(shareText);
-            showToast("Posted to comments!");
-            return;
+            const ok = await window.DailyBridge.comment(shareText);
+            if (ok) {
+              shareBtnEl.textContent = "Posted to comments";
+              showToast("Posted to comments!");
+              return;
+            }
           } catch (_) {}
+          shareBtnEl.disabled = false;
+          shareBtnEl.textContent = "Share";
         }
 
         try {
