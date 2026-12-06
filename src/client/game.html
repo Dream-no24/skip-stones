@@ -2239,12 +2239,22 @@
          6. RESULT CARD, RANKING, LAKE PICKER & SHARE
          ========================================================= */
       function buildLeaderboard(playerBestDist, playerBestSkips) {
-        const list = course.ghosts.map((g) => ({
-          name: g.name,
-          dist: g.dist,
-          skips: g.skips,
-          isMe: false,
-        }));
+        const byName = new Map();
+        if (B && Array.isArray(B.top)) {
+          for (const t of B.top) {
+            const nm = formatUser(t.user);
+            if (nm !== playerDisplayName) {
+              byName.set(nm, { name: nm, dist: Number(t.score) || 0, skips: 0, isMe: false });
+            }
+          }
+        }
+        for (const g of course.ghosts) {
+          if (g.champ || g.name === playerDisplayName) continue;
+          if (!byName.has(g.name)) {
+            byName.set(g.name, { name: g.name, dist: g.dist, skips: g.skips, isMe: false });
+          }
+        }
+        const list = Array.from(byName.values());
         list.push({
           name: playerDisplayName,
           dist: playerBestDist,
@@ -2255,7 +2265,41 @@
         return list;
       }
 
-      let lastRoundBest = { dist: 0, skips: 0, rank: 1, players: 11, skipXs: [] };
+      function renderMiniBoard(board, myRank, boardDist) {
+        const miniBoard = document.getElementById("miniBoard");
+        miniBoard.innerHTML = "";
+        const top4 = board.slice(0, 4);
+        let meInTop4 = false;
+        top4.forEach((entry, i) => {
+          if (entry.isMe) meInTop4 = true;
+          const row = document.createElement("div");
+          row.className = "board-row" + (entry.isMe ? " me" : "");
+          row.innerHTML = `
+            <span class="rk">${i + 1}</span><span class="nm">${entry.name}</span><span class="ds">${entry.dist.toFixed(1)} m</span>
+          `;
+          miniBoard.appendChild(row);
+        });
+        if (!meInTop4 && myRank > 0) {
+          const div = document.createElement("div");
+          div.className = "board-divider";
+          miniBoard.appendChild(div);
+          const meRow = document.createElement("div");
+          meRow.className = "board-row me";
+          meRow.innerHTML = `
+            <span class="rk">${myRank}</span><span class="nm">${playerDisplayName}</span><span class="ds">${boardDist.toFixed(1)} m</span>
+          `;
+          miniBoard.appendChild(meRow);
+        }
+      }
+
+      let lastRoundBest = {
+        dist: rankedSummary ? Number(rankedSummary.dist) || 0 : 0,
+        skips: 0,
+        rank: rankedSummary ? Number(rankedSummary.rank) || 1 : 1,
+        players: rankedSummary ? Number(rankedSummary.players) || 1 : 1,
+        skipXs: [],
+      };
+      let latestBoardSnapshot = null;
 
       const lakePickerEl = document.getElementById("lakePicker");
       const lakeOptBtns = Array.from(lakePickerEl.querySelectorAll(".lake-opt"));
@@ -2384,30 +2428,8 @@
         });
 
         // Top 4 Leaderboard
-        const miniBoard = document.getElementById("miniBoard");
-        miniBoard.innerHTML = "";
-        const top4 = board.slice(0, 4);
-        let meInTop4 = false;
-        top4.forEach((entry, i) => {
-          if (entry.isMe) meInTop4 = true;
-          const row = document.createElement("div");
-          row.className = "board-row" + (entry.isMe ? " me" : "");
-          row.innerHTML = `
-            <span class="rk">${i + 1}</span><span class="nm">${entry.name}</span><span class="ds">${entry.dist.toFixed(1)} m</span>
-          `;
-          miniBoard.appendChild(row);
-        });
-        if (!meInTop4) {
-          const div = document.createElement("div");
-          div.className = "board-divider";
-          miniBoard.appendChild(div);
-          const meRow = document.createElement("div");
-          meRow.className = "board-row me";
-          meRow.innerHTML = `
-            <span class="rk">${myRank}</span><span class="nm">${playerDisplayName}</span><span class="ds">${boardDist.toFixed(1)} m</span>
-          `;
-          miniBoard.appendChild(meRow);
-        }
+        renderMiniBoard(board, myRank, boardDist);
+        latestBoardSnapshot = { board, myRank, boardDist };
 
         // Lake keeper picker if #1
         lakeOptBtns.forEach((b) => b.classList.remove("selected"));
@@ -2423,16 +2445,23 @@
 
       // Practice: one throw, then a short card (this throw, today's ranked result, practice again)
       function showPracticeCard(t) {
+        const rDist = rankedSummary ? Number(rankedSummary.dist) || dayState.bestDist : dayState.bestDist;
+        const board = latestBoardSnapshot ? latestBoardSnapshot.board : buildLeaderboard(rDist, dayState.bestSkips || 0);
+        const localRank = board.findIndex((r) => r.isMe) + 1;
+        const rRank = rankedSummary && rankedSummary.rank ? Number(rankedSummary.rank) : (latestBoardSnapshot ? latestBoardSnapshot.myRank : localRank);
+        const rPlayers = rankedSummary && rankedSummary.players ? Number(rankedSummary.players) : board.length;
+        renderMiniBoard(board, rRank, rDist);
+
         document.getElementById("resDistance").textContent = `${t.dist.toFixed(1)} m`;
         document.getElementById("resSkips").textContent = `Practice throw, ${t.skips} ${t.skips === 1 ? "skip" : "skips"}`;
         const rb = document.getElementById("rankBadge");
-        rb.classList.remove("top1");
-        rb.textContent = rankedSummary && rankedSummary.rank
-          ? `Today's ranked: ${rankedSummary.dist.toFixed(1)} m, ${ordinalOf(rankedSummary.rank)} of ${rankedSummary.players}`
-          : `Today's ranked: ${dayState.bestDist.toFixed(1)} m`;
+        rb.classList.toggle("top1", Boolean(rRank === 1 && rDist > 0));
+        rb.textContent = rRank > 0
+          ? `Today's ranked: ${rDist.toFixed(1)} m, ${ordinalOf(rRank)} of ${rPlayers}`
+          : `Today's ranked: ${rDist.toFixed(1)} m`;
         document.getElementById("resPassed").textContent = "Practice does not change your rank.";
         document.getElementById("attemptsRow").innerHTML = "";
-        lakePickerEl.classList.remove("visible");
+        lakePickerEl.classList.toggle("visible", Boolean(B && rRank === 1 && rDist > 0));
         updateNextLake();
         const card = document.querySelector("#resultModal .result-card");
         card.classList.remove("show-details");
