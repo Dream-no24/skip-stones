@@ -569,7 +569,7 @@
             patrolAmp: duckPatrol ? 1.5 + rng() * 1.9 : 0, patrolSpeed: duckPatrol ? 0.9 + rng() * 0.85 : 0, patrolPhase: rng() * 6.28, startle: 0, flip: 0, hit: false });
         }
         let fishIdx = 0;
-        for (let fx = 55 + rng() * 10; fx < LAKE_END; fx += 70 + rng() * 40)
+        for (let fx = 75 + rng() * 13; fx < LAKE_END; fx += 85 + rng() * 35)
           extras.push({ type: "fishT", x: +fx.toFixed(1), r: 0, state: "wait", t: 0, wt: 0, grade: "", idx: fishIdx++ });
         // hazards after 150 m: rocks and weed beds slow you down; logs past 200 m give a big push
         for (let hx = 150 + rng() * 15; hx < LAKE_END; hx += Math.max(26, 60 * (1 - Math.min(0.5, (hx - 150) / 700))) * (0.7 + rng() * 0.6))
@@ -991,7 +991,7 @@
       };
 
       const FIXED_DT = 1 / 120;
-      const GRAVITY = 23.0;
+      const GRAVITY = 24.0;
 
       let gameState = STATE.READY;
       let currentStoneIdx = 0; // 0, 1, 2
@@ -1051,11 +1051,12 @@
       // Flat, real-looking skips: low hops; tiny 'ta-ta-tak' hops at the end before the plunk
       const TAIL_MIN_VX = 3.6;
       const TAIL_MIN_VY = 0.5;
-      const HOP_K = 0.092;
-      const LAUNCH_BASE = 12;
-      const LAUNCH_GAIN = 40;
-      const LAUNCH_TOP = 14; // extra kick near a full pull
+      const HOP_K = 0.072;
+      const LAUNCH_BASE = 11;
+      const LAUNCH_GAIN = 36;
+      const LAUNCH_TOP = 11; // extra kick near a full pull
       const POWER_CURVE = 0.85; // snappy response on medium-strong pulls too
+      const LAUNCH_VY_SCALE = 0.62; // flatter sidearm release so it hits water fast and skips crisply
       const swipe = {
         active: false,
         pointerId: null,
@@ -1543,7 +1544,7 @@
         stone.nextMilestone = 300;
         stone.boostT = 0;
         stone.vx = Math.cos(angleRad) * launchSpeed;
-        stone.vy = Math.sin(angleRad) * launchSpeed;
+        stone.vy = Math.sin(angleRad) * launchSpeed * LAUNCH_VY_SCALE;
         stone.rot = 0;
         stone.spin = (16 + power01 * 24) * (1 + spinNoise);
         stone.skips = 0;
@@ -1934,8 +1935,8 @@
         const big = f.grade === "PERFECT";
         const k = 1 + 0.15 * Math.min(8, f.idx || 0); // fish further out hit harder
         stone.x = f.sx; stone.y = f.sy;
-        stone.vx = big ? Math.max(stone.held.vx + 10, Math.min(58, stone.held.vx * 1.28 + 5 * k)) : stone.held.vx * 1.10 + 2.0;
-        stone.vy = big ? 8.2 : 5.8;
+        stone.vx = big ? Math.max(stone.held.vx + 10, Math.min(52, stone.held.vx * 1.25 + 6 * k)) : stone.held.vx * 1.08 + 2.0;
+        stone.vy = big ? 7.0 : 5.2;
         // show what the slap gave you: the airborne leap it creates
         const leap = Math.round(stone.vx * (2 * stone.vy / GRAVITY));
         f.gain = leap; f.resT = Math.min(f.resT || 0, 0.15); // keep the result on screen a bit longer
@@ -2103,9 +2104,9 @@
           stone.skips += 1;
           stone.y = surfY + 0.03;
 
-          const retention = Math.min(0.915, (0.795 + 0.10 * Math.pow(q, 1.4)) * (1 + stone.spinNoise * 0.3));
+          const retention = Math.min(0.92, (0.795 + 0.105 * Math.pow(q, 1.4)) * (1 + stone.spinNoise * 0.3));
           stone.vx *= retention;
-          stone.vy = Math.max(TAIL_MIN_VY, stone.vx * (HOP_K + 0.045 * q));
+          stone.vy = Math.max(TAIL_MIN_VY, stone.vx * (HOP_K + 0.04 * q));
           stone.skipMarks.push(stone.x);
 
           SFX.skipPlip(stone.skips);
@@ -3648,7 +3649,7 @@
           if (aim) {
             const pxPerM = baseScalePx() * camZoom;
             const v0 = LAUNCH_BASE + aim.power01 * LAUNCH_GAIN + Math.pow(aim.power01, 4) * LAUNCH_TOP;
-            let vx = Math.cos(aim.angleRad) * v0, vy = Math.sin(aim.angleRad) * v0;
+            let vx = Math.cos(aim.angleRad) * v0, vy = Math.sin(aim.angleRad) * v0 * LAUNCH_VY_SCALE;
             let x = stone.x, y = stone.y;
             const q = Math.max(0, Math.min(1, Math.pow(Math.max(0, 1 - Math.abs(aim.angleDeg - 12) / 13), 1.3)));
             const steep = aim.angleDeg > 28 || aim.angleDeg < -3;
@@ -3665,8 +3666,8 @@
               if (y <= 0 && vy < 0) {
                 if (steep) break;
                 hops++;
-                vx *= Math.min(0.915, 0.795 + 0.10 * Math.pow(q, 1.4));
-                vy = Math.max(TAIL_MIN_VY, vx * (HOP_K + 0.045 * q));
+                vx *= Math.min(0.92, 0.795 + 0.105 * Math.pow(q, 1.4));
+                vy = Math.max(TAIL_MIN_VY, vx * (HOP_K + 0.04 * q));
                 y = 0.01;
               }
             }
