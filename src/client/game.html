@@ -1559,6 +1559,11 @@
         stone.spin = (16 + power01 * 24) * (1 + spinNoise);
         stone.skips = 0;
         stone.releaseAngleDeg = angleDeg;
+        stone.releasePower01 = power01;
+        stone.hitDuck = false;
+        stone.hitTurtle = false;
+        stone.missedFish = false;
+        stone.sankSteep = false;
         stone.angleQuality = angleQuality;
         stone.spinNoise = spinNoise;
         stone.sparkAccum = 0;
@@ -1764,6 +1769,7 @@
             const duck = course.ducks[i];
             if (!duck.hit && Math.abs(stone.x - duck.x) < duck.radius && stone.y <= 0.9 && stone.y >= -0.3) {
               duck.hit = true;
+              stone.hitDuck = true;
               duck.startle = 1.0;
               duck.flip = 1.0;
               // Bonk off the duck's head: funny, tiny bump, run continues
@@ -1935,6 +1941,7 @@
         spawnRipple(f.ax, 0, 1.8);
       }
       function missFish(f) {
+        stone.missedFish = true;
         { const ps = fishPose(f); f.mx = ps.cx; }
         f.state = "miss"; f.t = 0; timeScale = 1;
         spawnRipple(f.mx, 0, 1.2);
@@ -2060,7 +2067,7 @@
             updateLiveHUD(); return;
           }
           if (e.type === "turtle") {
-            e.act = 1; stone.y = surfY + 0.1;
+            e.act = 1; stone.hitTurtle = true; stone.y = surfY + 0.1;
             stone.vx *= 0.55; stone.vy = 2.2; tap.combo = 0;
             SFX.duckQuack(); haptic([40, 30, 40]); triggerShake(9); hitStop();
             spawnPopup(e.x, 2.4, "thud!", COLORS.ink, COLORS.white, 0.9);
@@ -2171,6 +2178,7 @@
           comboTag.text = label; comboTag.t = 0.9;
           updateLiveHUD();
         } else {
+          if (steepRelease || impactAngleDeg > maxImpact) stone.sankSteep = true;
           spawnPopup(stone.x, surfY + 1.25, "kerplunk", COLORS.popupCream, COLORS.coral, 1.15);
           beginSink(false);
         }
@@ -2215,6 +2223,17 @@
         }
 
         renderThrowChips();
+
+        // 1-line post-throw coaching hint (no physics impact)
+        let tipLine = "";
+        if (stone.sankSteep || stone.releaseAngleDeg > 21) tipLine = "Too steep — pull slightly lower";
+        else if (stone.hitTurtle) tipLine = "Hit a turtle — try a different arc";
+        else if (stone.missedFish) tipLine = "Missed the fish — tap in the green bar!";
+        else if (stone.hitDuck) tipLine = "Bumped a duck — try skimming past it";
+        else if ((stone.releasePower01 || 0) < 0.55) tipLine = "Soft launch — pull back further for speed";
+        else if (stone.releaseAngleDeg < 5) tipLine = "Too flat — pull slightly lower to lift arc";
+        else if (dist >= 250) tipLine = "Clean launch — chain the green fish bar!";
+        if (tipLine) showToast(tipLine);
 
         // Start distance counter roll-up from 0 to final distance
         rollupTimer = 0;
