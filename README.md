@@ -1,5 +1,8 @@
 # Skip Stones: a daily stone-skipping game for Reddit
 
+![Skip Stones Live Gameplay](./preview.jpg)
+
+
 Pull the stone back, let go, and skip it across today's lake. Everyone plays the same lake, and everyone's throws stay on the water.
 
 Demo video: https://www.youtube.com/watch?v=wKyOKwsdg3c
